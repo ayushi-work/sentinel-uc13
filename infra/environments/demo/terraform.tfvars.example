@@ -1,0 +1,17 @@
+owner = "your-name"
+# Use the intended SSO profile through AWS_PROFILE, never access keys here.
+repository = "OWNER/REPOSITORY"
+branch = "demo"
+connection_arn = "arn:aws:codeconnections:ap-south-1:ACCOUNT:connection/UUID"
+notification_email = "you@example.com"
+ingress_cidrs = ["YOUR-PUBLIC-IP/32"]
+certificate_arn = "arn:aws:acm:ap-south-1:ACCOUNT:certificate/UUID"
+# Temporary local evaluation alternative requires an explicit decision.
+http_only = false
+gateway_image = "ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/sentinel-demo-gateway@sha256:DIGEST"
+mock_image = "ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/sentinel-demo-mock@sha256:DIGEST"
+initial_version = "FULL_INITIAL_COMMIT_SHA"
+kms_key_arn = "ARN_FROM_BOOTSTRAP"
+admin_secret_arn = "ARN_FROM_BOOTSTRAP"
+ecr_uris = {gateway="GATEWAY_REPOSITORY_URI", mock="MOCK_REPOSITORY_URI"}
+ecr_arns = {gateway="GATEWAY_REPOSITORY_ARN", mock="MOCK_REPOSITORY_ARN"}

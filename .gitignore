@@ -12,7 +12,7 @@ __pycache__/
 test-summary.txt
 trivy.json
 govulncheck.txt
-imageDetail.json
-taskdef.json
-appspec.yaml
+/imageDetail.json
+/taskdef.json
+/appspec.yaml
 backend.hcl
