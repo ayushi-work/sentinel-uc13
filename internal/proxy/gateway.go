@@ -62,8 +62,10 @@ func New(c config.Config, log *slog.Logger) *Gateway {
 				}
 				reply(w, status, map[string]string{"error": http.StatusText(status)})
 			}, ModifyResponse: func(r *http.Response) error {
-				r.Header.Set("X-Sentinel-Version", c.Version)
-				r.Header.Set("X-Request-ID", r.Request.Header.Get("X-Request-ID"))
+				// Gateway headers are already set on the response writer.
+				// Strip upstream copies so ReverseProxy cannot append duplicate values.
+				r.Header.Del("X-Sentinel-Version")
+				r.Header.Del("X-Request-ID")
 				return nil
 			}, ErrorLog: slog.NewLogLogger(log.Handler(), slog.LevelDebug)}
 			rt.proxies = append(rt.proxies, p)

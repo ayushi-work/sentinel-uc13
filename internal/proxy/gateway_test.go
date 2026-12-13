@@ -130,3 +130,18 @@ func TestRoundRobinParallel(t *testing.T) {
 		t.Fatal(counts)
 	}
 }
+
+func TestGatewayHeadersHaveSingleAuthoritativeValue(t *testing.T) {
+	g := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("X-Sentinel-Version", "untrusted-upstream")
+		w.Header().Add("X-Request-ID", "untrusted-upstream")
+		w.WriteHeader(200)
+	}, time.Second)
+	w := request(g, "GET", "/users", "")
+	if values := w.Result().Header.Values("X-Sentinel-Version"); len(values) != 1 || values[0] != "abc123" {
+		t.Fatalf("version values = %v", values)
+	}
+	if values := w.Result().Header.Values("X-Request-ID"); len(values) != 1 || values[0] == "untrusted-upstream" || values[0] == "" {
+		t.Fatalf("request ID values = %v", values)
+	}
+}

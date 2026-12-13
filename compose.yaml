@@ -1,5 +1,13 @@
+x-mock: &mock
+  image: ${SENTINEL_MOCK_IMAGE:-sentinel-mock:local}
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [private]
 services:
   gateway:
+    image: ${SENTINEL_GATEWAY_IMAGE:-sentinel-gateway:local}
     build:
       context: .
       dockerfile: Dockerfile.gateway
@@ -21,16 +29,13 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
-  users: &mock
+  users:
+    <<: *mock
     build:
       context: .
       dockerfile: Dockerfile.mock
     environment:
       SERVICE_NAME: users
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    networks: [private]
   products:
     <<: *mock
     environment:

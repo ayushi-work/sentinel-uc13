@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: test lint build up down smoke load tf-validate plan deploy evidence destroy integration
+.PHONY: test lint build up down smoke load tf-validate plan deploy evidence destroy integration container-test
 export GOCACHE ?= $(CURDIR)/.cache/go-build
 export GOPATH ?= $(CURDIR)/.cache/gopath
 export GOTOOLCHAIN := go1.26.12
@@ -17,6 +17,8 @@ build:
 	go build -trimpath -o bin/mock ./cmd/mock
 integration: build
 	python3 scripts/local-integration.py
+container-test:
+	python3 scripts/container-integration.py
 up:
 	docker compose up --build -d --wait
 down:

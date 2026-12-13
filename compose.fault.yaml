@@ -3,7 +3,7 @@ services:
   gateway:
     build:
       args:
-        VERSION: local-fault
+        VERSION: ${FAULT_VERSION:-local-fault}
     environment:
       PRODUCTS_UPSTREAMS: http://products:9999
       ORDERS_UPSTREAMS: http://orders:9999

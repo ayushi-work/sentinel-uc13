@@ -106,6 +106,12 @@
         "kms_key_id": "${aws_kms_key.project.arn}",
         "recovery_window_in_days": 7
       }
+    },
+    "aws_codeconnections_connection": {
+      "github": {
+        "name": "${var.prefix}-github",
+        "provider_type": "GitHub"
+      }
     }
   },
   "module": {
@@ -130,6 +136,9 @@
     },
     "admin_secret_arn": {
       "value": "${aws_secretsmanager_secret.admin.arn}"
+    },
+    "connection_arn": {
+      "value": "${aws_codeconnections_connection.github.arn}"
     }
   }
 }
