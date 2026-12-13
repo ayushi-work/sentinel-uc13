@@ -13,7 +13,7 @@
       "portMappings": [{ "containerPort": 8080 }],
       "environment": [
         { "name": "APP_VERSION", "value": "<VERSION>" },
-        { "name": "FAULT", "value": "true" }
+        { "name": "FAULT", "value": "false" }
       ],
       "secrets": [{ "name": "GREETING", "valueFrom": "<GREETING_PARAM_ARN>" }],
       "logConfiguration": {
