@@ -7,6 +7,8 @@ phases:
     runtime-versions:
       golang: 1.26
     commands:
+      - export GOENV_VERSION="$(goenv global)"
+      - go version
       - bash scripts/install-scanners.sh
   build:
     commands:
