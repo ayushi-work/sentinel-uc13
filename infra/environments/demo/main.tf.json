@@ -138,6 +138,16 @@
     },
     "ecr_arns": {
       "type": "map(string)"
+    },
+    "domain_name": {
+      "type": "string",
+      "default": "",
+      "validation": [
+        {
+          "condition": "${var.http_only || var.domain_name != \"\"}",
+          "error_message": "Supply the certificate hostname in domain_name for HTTPS."
+        }
+      ]
     }
   },
   "provider": {
@@ -234,7 +244,7 @@
   },
   "output": {
     "url": {
-      "value": "${var.http_only ? \"http\" : \"https\"}://${module.compute.lb_dns}"
+      "value": "${var.http_only ? \"http\" : \"https\"}://${var.http_only ? module.compute.lb_dns : var.domain_name}"
     },
     "alb_dns": {
       "value": "${module.compute.lb_dns}"

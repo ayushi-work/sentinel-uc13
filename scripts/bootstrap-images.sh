@@ -3,6 +3,7 @@ set -euo pipefail
 : "${GATEWAY_REPOSITORY:?}" "${MOCK_REPOSITORY:?}"
 sha=$(git rev-parse HEAD)
 make lint test
+govulncheck ./...
 registry=${GATEWAY_REPOSITORY%/*}
 aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
 for kind in gateway mock; do

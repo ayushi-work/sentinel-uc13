@@ -9,9 +9,9 @@ evidence/raw/
 .cache/
 __pycache__/
 *.pyc
-test-summary.txt
-trivy.json
-govulncheck.txt
+/test-summary.txt
+/trivy.json
+/govulncheck.txt
 /imageDetail.json
 /taskdef.json
 /appspec.yaml

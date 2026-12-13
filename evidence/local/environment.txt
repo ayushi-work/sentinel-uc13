@@ -1,0 +1,12 @@
+go version go1.26.12 darwin/arm64
+Terraform v1.16.1
+on darwin_arm64
+Client: Docker Engine - Community
+ Version:           28.5.1
+ API version:       1.51
+ Go version:        go1.25.2
+ Git commit:        e180ab8ab8
+ Built:             Wed Oct  8 02:50:32 2025
+ OS/Arch:           darwin/arm64
+ Context:           desktop-linux
+Cannot connect to the Docker daemon at unix:///Users/ayushi/.docker/run/docker.sock. Is the docker daemon running?

@@ -1,0 +1,8 @@
+tests/plan.tftest.hcl... in progress
+  run "plan_demo"... pass
+  run "plan_ha_tls"... pass
+  run "plan_endpoint_egress"... pass
+tests/plan.tftest.hcl... tearing down
+tests/plan.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.

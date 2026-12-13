@@ -1,0 +1,9 @@
+# Tool versions and references
+
+Local initial tests used Go 1.26.1 on darwin/arm64. Production builder and requested validation toolchain use Go 1.26.12. The module pins Go 1.26.12 and the project has no third-party Go dependencies. Docker client is 28.5.1, but Docker Desktop could not launch because macOS reports a missing executable. Terraform is pinned to the installed 1.16.1 and AWS provider to Registry version 6.75.0. Provider lockfiles are committed. Trivy is pinned to 0.77.0 with archive checksum and govulncheck to v1.11.0.
+
+Docker multi-platform image index digests were resolved from the registries during implementation. golang:1.26.12-bookworm uses sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff and distroless/static-debian13:nonroot uses sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5. CodeBuild uses standard:8.0 with the supported Go 1.26 runtime and explicit GOTOOLCHAIN=go1.26.12 for tests/scans.
+
+Implementation checks used the [Go release feed](https://go.dev/dl/?mode=json), [CodeBuild runtime reference](https://docs.aws.amazon.com/codebuild/latest/userguide/available-runtimes.html), [CodeDeployToECS action contract](https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-ECSbluegreen.html), [AWS provider deployment group source reference](https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/website/docs/r/codedeploy_deployment_group.html.markdown), and [ALB CloudWatch metric reference](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html). Recheck actual service behavior and pricing during account provisioning.
+
+Go 1.27.5 was tested during development but govulncheck v1.11.0 could not parse new standard-library generic methods. The final implementation therefore pins the supported Go 1.26.12 release consistently across local validation, Docker and CodeBuild. The final vulnerability scan succeeded.

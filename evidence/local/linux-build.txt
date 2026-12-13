@@ -1,0 +1,1 @@
+../../work/gateway-linux-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=QmjOYdI0e1FZkYivQrxs/_39MH7UsmsfOteF5Lcww/vReCEBw8HJVyR2ben2cX/r__PrgLWmmOdwKwcn1iD, BuildID[sha1]=a86761565e17a796905588c412803b43000a80c6, with debug_info, not stripped

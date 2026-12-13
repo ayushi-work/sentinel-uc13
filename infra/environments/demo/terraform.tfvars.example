@@ -8,6 +8,7 @@ ingress_cidrs = ["YOUR-PUBLIC-IP/32"]
 certificate_arn = "arn:aws:acm:ap-south-1:ACCOUNT:certificate/UUID"
 # Temporary local evaluation alternative requires an explicit decision.
 http_only = false
+domain_name = "sentinel.your-domain.example"
 gateway_image = "ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/sentinel-demo-gateway@sha256:DIGEST"
 mock_image = "ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/sentinel-demo-mock@sha256:DIGEST"
 initial_version = "FULL_INITIAL_COMMIT_SHA"
