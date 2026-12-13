@@ -6,23 +6,24 @@ import (
 	"os"
 )
 
-func main() {
-	version := os.Getenv("APP_VERSION")
-	if version == "" {
-		version = "dev"
-	}
-	fault := os.Getenv("FAULT") == "true" // set only for the rollback demo
-
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		// Always healthy, so ECS and the ALB keep the task and only real traffic sees the fault.
+// newMux builds the routes. With fault=true the real route fails but /health still passes,
+// so ECS and the ALB keep the task and only real traffic sees the fault (used for the rollback demo).
+func newMux(greeting, version string, fault bool) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "ok")
 	})
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if fault {
 			http.Error(w, "simulated fault", http.StatusInternalServerError)
 			return
 		}
-		fmt.Fprintf(w, "hello from version %s", version)
+		fmt.Fprintf(w, "%s from version %s", greeting, version)
 	})
-	http.ListenAndServe(":8080", nil)
+	return mux
+}
+
+func main() {
+	// GREETING comes from SSM Parameter Store, injected by ECS.
+	http.ListenAndServe(":8080", newMux(os.Getenv("GREETING"), os.Getenv("APP_VERSION"), os.Getenv("FAULT") == "true"))
 }

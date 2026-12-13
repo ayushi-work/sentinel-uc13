@@ -1,0 +1,22 @@
+version: 0.2
+
+# Variables REPO_URI, EXECUTION_ROLE_ARN, GREETING_PARAM_ARN, LOG_GROUP come from the CodeBuild project (Terraform).
+phases:
+  pre_build:
+    commands:
+      - VERSION=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
+      - aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO_URI%%/*}
+  build:
+    commands:
+      - docker build -t $REPO_URI:$VERSION app  # tests run inside the Dockerfile
+      - docker push $REPO_URI:$VERSION
+  post_build:
+    commands:
+      # Fill the real values into the task definition and hand it to CodeDeploy.
+      - sed -e "s|<IMAGE>|$REPO_URI:$VERSION|" -e "s|<VERSION>|$VERSION|" -e "s|<EXECUTION_ROLE_ARN>|$EXECUTION_ROLE_ARN|" -e "s|<GREETING_PARAM_ARN>|$GREETING_PARAM_ARN|" -e "s|<LOG_GROUP>|$LOG_GROUP|" -e "s|<REGION>|$AWS_DEFAULT_REGION|" deploy/taskdef.json > taskdef.json
+      - cp deploy/appspec.yaml appspec.yaml
+
+artifacts:
+  files:
+    - taskdef.json
+    - appspec.yaml
