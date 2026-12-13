@@ -1,54 +1,36 @@
 # Implementation status
 
-Sentinel is implemented and running in the authorized AWS demo account in ap-south-1. The private source repository is https://github.com/ayushi-work/sentinel-uc13, branch demo. Cloud infrastructure is provisioned, but the source connection is AVAILABLE, but its Source action cannot retrieve the private repository. A commit-triggered build/deployment and real automatic rollback have not yet run.
+Sentinel is implemented in the authorized AWS demo account in ap-south-1. The private repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch `demo`. The GitHub repository-scoped AWS Connector installation is working. The stack remains active for evaluation.
 
-## Verified work
+## Verified cloud release and rollback
 
-| Check | Actual result | Evidence |
+| Check | Observed result | Evidence |
 |---|---|---|
-| Go tests, race detector, format and vet | Pass on Go 1.26.12, including the duplicate-header regression test | evidence/local/application-tests-current.txt |
-| Task renderer | Two Python tests pass | evidence/local/application-tests-current.txt |
-| Initial native container integration | Stable, fault and explicit stable restoration passed on the earlier baseline | evidence/local/container-integration.txt |
-| Cloud loopback fault configuration | Production image passes health 200 and selected route 502 checks locally | evidence/local/loopback-fault-test.txt |
-| Final linux/amd64 integration | Stable, fault and restoration pass, including single authoritative version/request headers, body/query forwarding, admin auth, health and runtime restrictions | evidence/local/container-integration-amd64.txt and container-summary-linux-amd64.json |
-| Local k6 load | 903 requests, zero HTTP failures, zero dropped iterations | evidence/local/container-integration-amd64.txt |
-| Image scan gate | Stable, fault and mock amd64 images pass fixable HIGH/CRITICAL policy | evidence/local/trivy-amd64-*.json |
-| Go vulnerability scan | No vulnerabilities found during the production image bootstrap | private evidence/raw/bootstrap-images.txt |
-| Production images | Both immutable SHA images scanned and pushed to project ECR repositories | private evidence/raw/bootstrap-images.txt |
-| Bootstrap/runtime apply | Applied, including repairs for AWS-specific validation behavior | private evidence/raw/bootstrap-apply.txt and runtime-repair-apply-final.txt |
-| Real Terraform drift plan | No changes | private evidence/raw/cloud-drift-plan.txt |
-| Mocked Terraform plans | Demo HTTP, HA HTTPS and endpoint-only egress all pass | evidence/local/terraform-plan-tests-current.txt |
-| Cloud API smoke | Health, version, users, products, orders and secret-injected admin access pass | evidence/local/cloud-baseline.json |
-| Cloud load baseline | 1,803 requests, zero HTTP failures and zero dropped iterations | evidence/local/cloud-load-baseline.txt |
-| Gateway placement | Two healthy tasks across ap-south-1a and ap-south-1b | evidence/local/cloud-placement.json |
-| CloudWatch | Four target-group alarms configured, metric math returns baseline values, dashboard exists | evidence/local/cloud-metric-baseline.json and cloud-alarm-baseline.json |
-| SNS subscription | Confirmation email received and subscription confirmed for the intended topic | private AWS/Gmail verification, subscription state in collected evidence |
-| CodeDeploy group | ECS canary 10%/5min, both target groups and all four alarms attached, automatic rollback enabled | private AWS API evidence |
-| Pipeline | Source/Build/Deploy resources created, source attempt reports connection unavailable | private pipeline evidence, private repository access remains blocked |
+| Stable GitHub push | SHA `5d56c4560a9b76e488965371cd52026acc05993f` started pipeline execution `e5f5e37b-2eaa-461b-8340-396b0aa9a05e` | Private AWS pipeline snapshots |
+| Stable build | CodeBuild `sentinel-demo:f1d918e3-7734-45fb-9269-226042253d6c` passed tests, race detector, vet, govulncheck, Trivy, image push and artifact upload | Private build logs and snapshots |
+| Stable deploy | CodeDeploy `d-4XUUCB47M` and pipeline succeeded. Listener weights moved 100/0 to 90/10 to 0/100. New gateway task definition revision 2 became PRIMARY with two tasks. | `evidence/local/stable-rollout-summary.json`, private AWS snapshots |
+| Stable load | k6 sent 54,003 requests in 30 minutes, zero HTTP failures and zero dropped iterations. Route observer recorded 3,600 responses, all 200. | Private `evidence/raw/installed-stable-load.txt`, `evidence/local/stable-rollout-summary.json` |
+| Post-deploy Terraform plan | Real backend plan reported no changes after CodeDeploy promoted the new task set. | Private `evidence/raw/post-stable-terraform-plan.txt` |
+| Fault source | SHA `de18e4955a61506adaa93d12a27836aefa95f6ea` started execution `91871f9a-0979-4647-99c6-a3e62b97d2d3`. The fixture kept `/health` and users working while products/orders used refused loopback port 9999. | `deploy/release.json` history, fixture and private pipeline snapshots |
+| Fault build | CodeBuild `sentinel-demo:58924b76-e46a-49b2-a99a-e6b0c10c72d6` succeeded with tests/scans intact. An earlier fault attempt failed a test that assumed the selected release was always stable; its test was corrected to validate both explicit profiles. | Private build logs and pipeline snapshots |
+| Fault canary | CodeDeploy `d-IJ1QIU47M` shifted 10% to faulty task definition revision 3. The observer saw faulty SHA responses and 502 on selected routes. | Private `evidence/raw/fault-rollout/`, console screenshot |
+| Alarm | Target group A 5xx alarm crossed the 5% threshold on two consecutive 60-second periods, with 60.98% and 67.93%, then changed to ALARM. | `evidence/local/fault-metric-sample.json`, private alarm history and SNS email |
+| Automatic rollback | CodeDeploy stopped the fault with `ALARM_ACTIVE` and created rollback `d-6JMPSV47M`, which succeeded. Listener returned to stable target group B at 100%; stable revision 2 remained PRIMARY with two tasks. The fault pipeline failed as expected. | Private AWS API snapshots, console screenshot and SNS emails |
+| Notification | The designated email received CloudWatch ALARM, CodePipeline FAILED and CodeDeploy rollback SUCCEEDED notifications. | Private Gmail verification |
 
-The live URL is http://sentinel-demo-1666732090.ap-south-1.elb.amazonaws.com and ingress is restricted to the approved client IP. Public source/evidence omit credentials, secret values, state, account-specific configuration and raw cloud logs. Private raw evidence is excluded from Git and the source archive.
+The live URL is `http://sentinel-demo-1666732090.ap-south-1.elb.amazonaws.com` and ingress is restricted to the approved client IP. HTTP was approved for this temporary demo. External TLS remains unmet. Public source and evidence omit credentials, secret values, Terraform state and raw cloud logs. Private raw evidence is excluded from Git and the source archive.
 
-## Decisions and corrections
+## Local and infrastructure verification
 
-Go 1.26.12 is pinned for compatibility with govulncheck v1.11.0. The builder/runtime images are digest-pinned. Terraform is 1.16.1 and the AWS provider is 6.75.0 with committed cross-platform checksums.
+Go tests, race tests, format and vet passed on Go 1.26.12. The final linux/amd64 container integration covered stable, fault and explicit local restoration, header uniqueness, body/query forwarding, admin auth, health and runtime restrictions. Local k6 passed 903 requests with zero HTTP failures or drops. Trivy and govulncheck gates passed in the successful cloud builds. The two gateway tasks run across two AZs in private subnets, with three private mock services. CloudWatch has four target group error and latency alarms and a dashboard. SNS email subscription was confirmed. Terraform runtime uses an encrypted, versioned S3 backend with lockfiles.
 
-Real container testing exposed duplicate version headers. The proxy now strips upstream copies while preserving its single authoritative response headers, with a regression test. Compose now builds the shared mock image once, avoiding concurrent export collisions. The k6 generator runs natively on the host while the application is tested as linux/amd64. The first fully emulated generator dropped iterations, and the corrected run passed the unchanged zero-drop threshold.
+Go 1.26.12, Terraform 1.16.1, AWS provider 6.75.0 and the production image digests are pinned. The proxy regression test prevents duplicate version headers. The cloud fault uses loopback port 9999 to produce 502 without widening security groups. One NAT gateway, single mock tasks and deferred gateway autoscaling are documented demo trade-offs. The rate limiter is per task. Customer-managed KMS protects state, artifacts, ECR and the admin secret. Logs use AWS service encryption.
 
-AWS required supported SNS policy actions and unique statement IDs. Both were corrected and applied. The gateway's rolling-service stability waiter was disabled because CODE_DEPLOY reports task sets instead of rolling deployments. Its PRIMARY task set and ALB target health were checked directly before preserving the existing healthy service. Backend rolling-service waiters remain enabled. Cloud Map custom health configuration is omitted to match actual ECS-managed registration and avoid unwanted replacements. Mock task health is UNKNOWN without container probes, while their business routes pass live tests. The cloud fault fixture uses loopback port 9999 for products/orders so connection refusal yields 502 without broadening the 8080-only security groups. Wrong backend ports across the private SG boundary would time out with 504.
+## Remaining work
 
-The user approved temporary HTTP restricted to the client IP. External TLS remains unmet. ALB-to-task traffic is also HTTP. The demo uses one NAT gateway and one task per mock service. Gateway autoscaling remains deferred. The rate limiter is per task. Customer-managed KMS protects state/artifacts/ECR/secret storage, while application logs use AWS service encryption. Secret values were created outside Terraform, injected by ARN and never committed.
+1. Restore `deploy/release.json` to the stable profile, push the clean branch and verify its final pipeline deployment. Keep the fault in Git history and the explicit fixture for a repeatable demonstration.
+2. Let the error alarm return to OK, finish post-rollback load and route evidence, and rerun a real Terraform plan after the final release.
+3. Complete a full AWS Pricing Calculator share/export. Verified Mumbai Price List rates and a core cost scenario are in `docs/cost.md`; the subtotal excludes some managed-service charges.
+4. After the evaluation and explicit teardown authorization, remove the dedicated resources and verify residual resources and billing. The running stack consumes credits. Credits are not a hard spending cap.
 
-## Remaining gates
-
-1. The sentinel-demo-github connection is AVAILABLE. Source attempts failed with No Branch for demo and No Commit for an exact SHA independently verified through GitHub. The user confirmed selecting ayushi-work/sentinel-uc13, but effective repository read access through the AWS connection is still failing. Inspect the installation actually bound to this AWS connection and its GitHub repository/permission settings. This is the current blocker, and no build or deployment has started. No passwords or access keys should be sent in chat.
-2. After connection status becomes AVAILABLE, run the commit-triggered successful release, then the isolated faulty release under continuous load. Collect actual CodeDeploy alarm-driven rollback, stable SHA recovery, pipeline status and notification receipts. Local restoration evidence is explicitly manual and does not prove AWS automatic rollback.
-3. Complete a full AWS Pricing Calculator export/share link. Verified Mumbai Price List rates and a core cost scenario are in docs/cost.md, but the subtotal excludes several managed-service charges.
-4. After the final evaluation and explicit teardown authorization, remove the dedicated resources and verify residual resources and billing. Nothing has been destroyed. The stack remains running and consuming credits, with core infrastructure roughly $4/day plus builds, storage, telemetry, secrets and other services. Credits are not a hard spending cap.
-
-Runtime Terraform state uses the encrypted, versioned S3 backend with lockfiles. Bootstrap local state is protected and excluded from Git. The SNS email subscription is already confirmed. The source installation binding and effective private repository access must be checked through the account owner's GitHub/AWS console session.
-
-## Pipeline test attempt after connection activation
-
-The connection was verified AVAILABLE. A benign release was pushed. The pipeline was refreshed and then configured through Terraform with an explicit demo-branch push trigger and the documented scoped s3:ListBucket permission. A diagnostic manual run failed with No Branch; another run supplied an exact commit SHA and failed with No Commit. The same SHA and branch were verified through GitHub. See evidence/local/pipeline-source-diagnostic.json. These executions are source-access failures, and do not establish build/deploy or rollback success.
-
-The EventBridge → SNS pipeline-failure path delivered real email for both failed executions. Received event IDs/times are in evidence/local/pipeline-failure-notifications.json. Existing application version remains the initial stable release. Continuous load was stopped intentionally after 13,380 requests with zero HTTP failures and zero dropped iterations. No faulty cloud release was deployed. Runtime resources remain running.
+Earlier CodeConnections `No Branch` and `No Commit` failures were caused by the missing GitHub AWS Connector installation, even though the connection itself showed AVAILABLE. The account owner installed it for only `ayushi-work/sentinel-uc13`; subsequent push-triggered source actions succeeded. Diagnostic records are in `evidence/local/pipeline-source-diagnostic.json`. The deliberately faulty release was a controlled test against this dedicated demo stack. No manual alarm-state injection or manual traffic shift was used.

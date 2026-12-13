@@ -1,6 +1,6 @@
 # Cloud setup
 
-The dedicated demo stack is now provisioned in ap-south-1. ECS routes and secret-injected admin authentication pass live checks. The GitHub connection is now AVAILABLE. Source requests still report No Branch/No Commit for valid refs, so inspect the installation bound to the connection and its effective private repository read access. The remaining instructions are the reproducible setup procedure. Existing state and resources must be inspected before running setup again. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
+The dedicated demo stack is provisioned in ap-south-1. ECS routes and secret-injected admin authentication pass live checks. The GitHub connection and repository-scoped installation are working. A stable pipeline release and a real alarm-driven rollback have completed. The remaining instructions are the reproducible setup procedure. Existing state and resources must be inspected before running setup again. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
 
 ## 1. Inspect and approve bootstrap
 
@@ -53,7 +53,7 @@ terraform -chdir=infra/environments/demo plan -out=demo.tfplan
 
 Choose an issued ACM certificate in the same region. Create an ALIAS/CNAME for your domain to the ALB after provisioning. Set domain_name to your certificate hostname. The `url` output uses that hostname for HTTPS and the ALB hostname for temporary HTTP mode. The alb_dns output is the DNS record target. With no domain, `http_only=true` creates a restricted HTTP listener and TLS remains an unmet criterion.
 
-Before applying, check resource quantities against docs/cost.md and regional quotas. Budget and real account plan are pending. Apply only the reviewed plan after authorization. Resource creation can trigger pipeline execution and SNS confirmation email, so source release and notification consent must already be resolved.
+Before applying, check resource quantities against docs/cost.md and regional quotas. Apply only the reviewed plan after authorization. Resource creation can trigger pipeline execution and SNS confirmation email, so source release and notification consent must already be resolved.
 
 ```sh
 terraform -chdir=infra/environments/demo apply demo.tfplan

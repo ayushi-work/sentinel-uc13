@@ -1,0 +1,8 @@
+{
+  "source": "Verified received SNS messages in the configured mailbox",
+  "notifications": [
+    {"received_utc": "2026-12-13T17:27:35Z", "type": "CloudWatch ALARM", "resource": "sentinel-demo-a-error-rate"},
+    {"received_utc": "2026-12-13T17:28:02Z", "type": "CodeDeploy rollback SUCCEEDED", "deployment": "d-6JMPSV47M", "rolled_back_deployment": "d-IJ1QIU47M"},
+    {"received_utc": "2026-12-13T17:28:14Z", "type": "CodePipeline FAILED", "execution": "91871f9a-0979-4647-99c6-a3e62b97d2d3"}
+  ]
+}

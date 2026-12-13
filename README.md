@@ -2,7 +2,7 @@
 
 A Go API gateway for UC13, ECS Blue-Green Deployment with Alarm-Based Auto Rollback. Sentinel routes requests to three mock APIs. An isolated faulty release keeps its health endpoint working while two real routes fail, allowing CloudWatch target error alarms to stop CodeDeploy and restore the previous release.
 
-The application is deployed to a dedicated AWS demo environment. All routes, version headers and secret-injected admin access pass live smoke tests. The private source repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch demo. The GitHub connection is AVAILABLE, but the Source action cannot retrieve the private repository despite its branch and exact commit being verified through GitHub. Build/deployment and the automatic rollback demonstration remain blocked on effective repository access. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verified evidence and current gates.
+The application is deployed to a dedicated AWS demo environment. All routes, version headers and secret-injected admin access pass live smoke tests. The private source repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch demo. A commit-triggered pipeline deployed the stable release through a 10% canary. A later isolated fault returned 502 on products and orders, activated a CloudWatch 5xx alarm, and triggered a successful CodeDeploy automatic rollback. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for execution IDs, evidence and remaining work.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ EXPECT_FAULT=true make smoke
 docker compose -f compose.yaml -f compose.fault.yaml down
 ```
 
-Only the gateway publishes a port, bound to loopback. Containers run as UID 10001, with read-only filesystems and no added capabilities. `/gateway healthcheck` needs no shell or curl. Native and linux/amd64 image builds and Compose smoke tests have been executed. The final amd64 run also passed the k6 constant-arrival-rate load test and fixable HIGH/CRITICAL image scan gates. The local restoration test explicitly redeploys the stable image. AWS automatic rollback is still pending the source connection authorization.
+Only the gateway publishes a port, bound to loopback. Containers run as UID 10001, with read-only filesystems and no added capabilities. `/gateway healthcheck` needs no shell or curl. Native and linux/amd64 image builds and Compose smoke tests have been executed. The final amd64 run also passed the k6 constant-arrival-rate load test and fixable HIGH/CRITICAL image scan gates. The local restoration test explicitly redeploys the stable image. The separate AWS test proved alarm-driven automatic rollback.
 
 ## API and configuration
 
@@ -60,7 +60,7 @@ Pipeline flow is GitHub connection → CodeBuild tests and scanners → immutabl
 
 ## Known limits
 
-CloudWatch rollback applies during the active CodeDeploy monitoring window. It requires real load and has metric publication delays. The five-minute canary must be proven sufficient in the target account, or increased before the failure demo. A failed deployment can generate failed user requests even when automatic recovery succeeds.
+CloudWatch rollback applies during the active CodeDeploy monitoring window. It requires real load and has metric publication delays. The five-minute canary was sufficient in this test. The observer saw expected failed user requests during the canary before recovery.
 
 The demo uses one NAT gateway and one task per backend. These are availability trade-offs. Set egress_mode to `ha` and backend_count to 2 for the larger topology, or choose endpoint-only egress after pricing it. Gateway count defaults to two. Autoscaling is deferred to keep the rollback experiment stable. The token bucket is per process, so adding replicas increases aggregate quota. Cloud Map DNS is resolved on new connections and persistent connections may outlive DNS TTL, so DNS does not provide strict round robin. Explicit URL lists do provide round robin. External TLS needs an issued ACM certificate and a DNS record under your control. Internal ALB-to-task traffic uses HTTP. No real auth system, payments, database or CDN is included.
 
