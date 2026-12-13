@@ -24,8 +24,13 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
 
 # Created in PENDING state: one person must click "Update pending connection" in the console.
 resource "aws_codestarconnections_connection" "github" {
+  count         = var.connection_arn == "" ? 1 : 0
   name          = local.name
   provider_type = "GitHub"
+}
+
+locals {
+  connection_arn = var.connection_arn != "" ? var.connection_arn : aws_codestarconnections_connection.github[0].arn
 }
 
 # ---------- CodeBuild ----------
@@ -139,7 +144,7 @@ resource "aws_iam_role_policy" "pipeline" {
       {
         Effect   = "Allow"
         Action   = "codestar-connections:UseConnection"
-        Resource = aws_codestarconnections_connection.github.arn
+        Resource = local.connection_arn
       },
       {
         Effect   = "Allow"
@@ -189,7 +194,7 @@ resource "aws_codepipeline" "main" {
       version          = "1"
       output_artifacts = ["source"]
       configuration = {
-        ConnectionArn    = aws_codestarconnections_connection.github.arn
+        ConnectionArn    = local.connection_arn
         FullRepositoryId = var.github_repo
         BranchName       = var.github_branch
       }

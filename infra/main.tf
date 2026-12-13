@@ -27,6 +27,11 @@ variable "github_branch" {
   default = "main"
 }
 
+variable "connection_arn" {
+  description = "Existing, already authorised GitHub connection. Leave empty to create a new one (needs a manual click)."
+  default     = ""
+}
+
 variable "greeting" {
   description = "Stored in SSM Parameter Store (encrypted), read by the app at start"
   type        = string
@@ -57,5 +62,5 @@ output "ecr_repository" {
 }
 
 output "github_connection" {
-  value = "Open CodePipeline > Settings > Connections and click 'Update pending connection' once: ${aws_codestarconnections_connection.github.arn}"
+  value = var.connection_arn != "" ? "using existing connection" : "Open CodePipeline > Settings > Connections and click 'Update pending connection' once: ${aws_codestarconnections_connection.github[0].arn}"
 }
