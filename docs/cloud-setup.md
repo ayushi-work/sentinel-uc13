@@ -1,6 +1,6 @@
 # Cloud setup
 
-The dedicated demo stack is now provisioned in ap-south-1. ECS routes and secret-injected admin authentication pass live checks. The GitHub source connection remains PENDING and must be authorized in the AWS console before a commit-triggered release can run. The remaining instructions are the reproducible setup procedure. Existing state and resources must be inspected before running setup again. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
+The dedicated demo stack is now provisioned in ap-south-1. ECS routes and secret-injected admin authentication pass live checks. The GitHub connection is now AVAILABLE. Source requests still report No Branch/No Commit for valid refs, so inspect the installation bound to the connection and its effective private repository read access. The remaining instructions are the reproducible setup procedure. Existing state and resources must be inspected before running setup again. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
 
 ## 1. Inspect and approve bootstrap
 

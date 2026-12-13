@@ -1,0 +1,16 @@
+[
+  {
+    "received_utc": "2026-12-13T15:52:16+00:00",
+    "pipeline": "sentinel-demo",
+    "state": "FAILED",
+    "execution_id": "28c40caf-7e3b-459a-bd52-6aad5d72fdb0",
+    "event_time": "2026-12-13T15:52:09Z"
+  },
+  {
+    "received_utc": "2026-12-13T15:48:23+00:00",
+    "pipeline": "sentinel-demo",
+    "state": "FAILED",
+    "execution_id": "c519843e-dea7-4b14-9bc6-f3714d98d22f",
+    "event_time": "2026-12-13T15:48:14Z"
+  }
+]

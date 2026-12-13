@@ -1,0 +1,16 @@
+{
+  "connection_status": "AVAILABLE",
+  "repository": "ayushi-work/sentinel-uc13",
+  "branch": "demo",
+  "verified_github_commit": "63b24547da952be2071057c2745b839fd316e67d",
+  "pipeline_execution": "28c40caf-7e3b-459a-bd52-6aad5d72fdb0",
+  "pipeline_status": "Failed",
+  "source_error": "[GitHub] No Commit [63b24547da952be2071057c2745b839fd316e67d] found for FullRepositoryName [ayushi-work/sentinel-uc13]",
+  "build_started": false,
+  "deployment_started": false,
+  "load_requests": 13380,
+  "load_http_failures": 0,
+  "load_dropped_iterations": 0,
+  "load_stopped_intentionally": true,
+  "fault_release_deployed": false
+}

@@ -1,6 +1,6 @@
 # Implementation status
 
-Sentinel is implemented and running in the authorized AWS demo account in ap-south-1. The private source repository is https://github.com/ayushi-work/sentinel-uc13, branch demo. Cloud infrastructure is provisioned, but the source connection is still PENDING authorization. A commit-triggered build/deployment and real automatic rollback have not yet run.
+Sentinel is implemented and running in the authorized AWS demo account in ap-south-1. The private source repository is https://github.com/ayushi-work/sentinel-uc13, branch demo. Cloud infrastructure is provisioned, but the source connection is AVAILABLE, but its Source action cannot retrieve the private repository. A commit-triggered build/deployment and real automatic rollback have not yet run.
 
 ## Verified work
 
@@ -24,7 +24,7 @@ Sentinel is implemented and running in the authorized AWS demo account in ap-sou
 | CloudWatch | Four target-group alarms configured, metric math returns baseline values, dashboard exists | evidence/local/cloud-metric-baseline.json and cloud-alarm-baseline.json |
 | SNS subscription | Confirmation email received and subscription confirmed for the intended topic | private AWS/Gmail verification, subscription state in collected evidence |
 | CodeDeploy group | ECS canary 10%/5min, both target groups and all four alarms attached, automatic rollback enabled | private AWS API evidence |
-| Pipeline | Source/Build/Deploy resources created, source attempt reports connection unavailable | private pipeline evidence, authorization remains pending |
+| Pipeline | Source/Build/Deploy resources created, source attempt reports connection unavailable | private pipeline evidence, private repository access remains blocked |
 
 The live URL is http://sentinel-demo-1666732090.ap-south-1.elb.amazonaws.com and ingress is restricted to the approved client IP. Public source/evidence omit credentials, secret values, state, account-specific configuration and raw cloud logs. Private raw evidence is excluded from Git and the source archive.
 
@@ -40,9 +40,15 @@ The user approved temporary HTTP restricted to the client IP. External TLS remai
 
 ## Remaining gates
 
-1. Sign in to the prepared AWS console page and authorize the PENDING sentinel-demo-github connection for only ayushi-work/sentinel-uc13. This is the current blocker. No passwords or access keys should be sent in chat.
+1. The sentinel-demo-github connection is AVAILABLE. Source attempts failed with No Branch for demo and No Commit for an exact SHA independently verified through GitHub. The user confirmed selecting ayushi-work/sentinel-uc13, but effective repository read access through the AWS connection is still failing. Inspect the installation actually bound to this AWS connection and its GitHub repository/permission settings. This is the current blocker, and no build or deployment has started. No passwords or access keys should be sent in chat.
 2. After connection status becomes AVAILABLE, run the commit-triggered successful release, then the isolated faulty release under continuous load. Collect actual CodeDeploy alarm-driven rollback, stable SHA recovery, pipeline status and notification receipts. Local restoration evidence is explicitly manual and does not prove AWS automatic rollback.
 3. Complete a full AWS Pricing Calculator export/share link. Verified Mumbai Price List rates and a core cost scenario are in docs/cost.md, but the subtotal excludes several managed-service charges.
 4. After the final evaluation and explicit teardown authorization, remove the dedicated resources and verify residual resources and billing. Nothing has been destroyed. The stack remains running and consuming credits, with core infrastructure roughly $4/day plus builds, storage, telemetry, secrets and other services. Credits are not a hard spending cap.
 
-Runtime Terraform state uses the encrypted, versioned S3 backend with lockfiles. Bootstrap local state is protected and excluded from Git. The SNS email subscription is already confirmed. The remaining source authorization must be completed through the account owner's console session.
+Runtime Terraform state uses the encrypted, versioned S3 backend with lockfiles. Bootstrap local state is protected and excluded from Git. The SNS email subscription is already confirmed. The source installation binding and effective private repository access must be checked through the account owner's GitHub/AWS console session.
+
+## Pipeline test attempt after connection activation
+
+The connection was verified AVAILABLE. A benign release was pushed. The pipeline was refreshed and then configured through Terraform with an explicit demo-branch push trigger and the documented scoped s3:ListBucket permission. A diagnostic manual run failed with No Branch; another run supplied an exact commit SHA and failed with No Commit. The same SHA and branch were verified through GitHub. See evidence/local/pipeline-source-diagnostic.json. These executions are source-access failures, and do not establish build/deploy or rollback success.
+
+The EventBridge → SNS pipeline-failure path delivered real email for both failed executions. Received event IDs/times are in evidence/local/pipeline-failure-notifications.json. Existing application version remains the initial stable release. Continuous load was stopped intentionally after 13,380 requests with zero HTTP failures and zero dropped iterations. No faulty cloud release was deployed. Runtime resources remain running.
