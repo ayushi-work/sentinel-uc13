@@ -1,6 +1,6 @@
 # Security decisions
 
-Gateway and mocks run non-root with read-only runtime filesystems. Docker builders are digest-pinned and runtime images include CA roots. Only isolated CodeBuild enables Docker privileged mode. The application has no database or AWS SDK dependencies. No credentials have been supplied or committed.
+Gateway and mocks run non-root with read-only runtime filesystems. Docker builders are digest-pinned and runtime images include CA roots. Only isolated CodeBuild enables Docker privileged mode. The application has no database or AWS SDK dependencies. No credentials or secret values are committed. The existing AWS profile was used for the authorized demo deployment.
 
 The ALB accepts configured restricted CIDRs. Gateway and mock ingress reference separate SGs. Workload HTTPS egress is allowed for ECR, Logs and Secrets Manager, with DNS limited to the VPC range. A security review may further narrow HTTPS destinations using endpoint policies after verifying required service paths.
 

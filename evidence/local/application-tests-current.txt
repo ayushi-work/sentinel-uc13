@@ -1,0 +1,26 @@
+go test ./...
+?   	sentinel/cmd/gateway	[no test files]
+?   	sentinel/cmd/mock	[no test files]
+ok  	sentinel/internal/config	(cached)
+?   	sentinel/internal/middleware	[no test files]
+?   	sentinel/internal/mock	[no test files]
+ok  	sentinel/internal/proxy	0.626s
+ok  	sentinel/internal/ratelimit	(cached)
+ok  	sentinel/internal/server	(cached)
+go test -race ./...
+?   	sentinel/cmd/gateway	[no test files]
+?   	sentinel/cmd/mock	[no test files]
+ok  	sentinel/internal/config	(cached)
+?   	sentinel/internal/middleware	[no test files]
+?   	sentinel/internal/mock	[no test files]
+ok  	sentinel/internal/proxy	1.689s
+ok  	sentinel/internal/ratelimit	(cached)
+ok  	sentinel/internal/server	(cached)
+python3 -m unittest discover -s tests -p 'test_*.py'
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test -z "$(gofmt -l cmd internal)"
+go vet ./...

@@ -1,0 +1,23 @@
+{
+  "project": "sentinel-validation",
+  "releases": [
+    {
+      "release": "stable",
+      "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable",
+      "image_id": "sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    },
+    {
+      "release": "fault",
+      "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault",
+      "image_id": "sha256:8bb594e2dcc6a38e3be0d869f09aaf93f7e09ab4002dffae5c7a8fb5425e8966",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    },
+    {
+      "release": "recovered",
+      "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable",
+      "image_id": "sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    }
+  ]
+}

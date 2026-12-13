@@ -1,0 +1,42 @@
+{
+  "project": "sentinel-validation",
+  "platform": "linux/amd64",
+  "releases": [
+    {
+      "http_status": {
+        "/health": 200,
+        "/users": 200,
+        "/products": 200,
+        "/orders": 200
+      },
+      "release": "stable",
+      "version": "7b57a2d89d22c8f2904eff13c258fff7ca36bd36-linux-amd64-stable",
+      "image_id": "sha256:f76a7a9dcdf90d142d286202dee556a4c23864e7c9c598c7202c2b59dcecfcb6",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    },
+    {
+      "http_status": {
+        "/health": 200,
+        "/users": 200,
+        "/products": 502,
+        "/orders": 502
+      },
+      "release": "fault",
+      "version": "7b57a2d89d22c8f2904eff13c258fff7ca36bd36-linux-amd64-fault",
+      "image_id": "sha256:25a93507161a6e32026baa24e8b2057dd2e6904eb30507b554f3ddca5939d86d",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    },
+    {
+      "http_status": {
+        "/health": 200,
+        "/users": 200,
+        "/products": 200,
+        "/orders": 200
+      },
+      "release": "recovered",
+      "version": "7b57a2d89d22c8f2904eff13c258fff7ca36bd36-linux-amd64-stable",
+      "image_id": "sha256:f76a7a9dcdf90d142d286202dee556a4c23864e7c9c598c7202c2b59dcecfcb6",
+      "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""
+    }
+  ]
+}

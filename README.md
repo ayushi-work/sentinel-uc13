@@ -2,7 +2,7 @@
 
 A Go API gateway for UC13, ECS Blue-Green Deployment with Alarm-Based Auto Rollback. Sentinel routes requests to three mock APIs. An isolated faulty release keeps its health endpoint working while two real routes fail, allowing CloudWatch target error alarms to stop CodeDeploy and restore the previous release.
 
-The application and Terraform are implemented. Local verification and remaining cloud gates are recorded in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). Real AWS deployment, notification receipt, pricing and rollback evidence have not been collected.
+The application is deployed to a dedicated AWS demo environment. All routes, version headers and secret-injected admin access pass live smoke tests. The private source repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch demo. The GitHub CodeConnections authorization is pending, so the commit-triggered build, deployment and automatic rollback demonstration have not run. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verified evidence and current gates.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Requires Go 1.26.12 (automatically downloaded by Go 1.21+ when needed) and Pytho
 make test lint integration
 ```
 
-Integration builds actual binaries, starts three loopback mock services, checks a stable release and a wrong-port release, tests protected admin access and sends SIGTERM. Processes are cleaned up automatically.
+Integration builds actual binaries, starts three loopback mock services, checks a stable release and a wrong-port release, tests protected admin access and sends SIGTERM. Processes are cleaned up automatically. With Docker running, `make container-test` builds and tests isolated stable/fault releases and restores the stable image before removing its test containers. Set SENTINEL_TEST_PLATFORM=linux/amd64 to exercise the Fargate architecture.
 
 With a working Docker engine and Compose v2, run these commands.
 
@@ -32,7 +32,7 @@ EXPECT_FAULT=true make smoke
 docker compose -f compose.yaml -f compose.fault.yaml down
 ```
 
-Only the gateway publishes a port, bound to loopback. Containers run as UID 10001, with read-only filesystems and no added capabilities. `/gateway healthcheck` needs no shell or curl. Docker image builds and Compose execution need independent verification if Docker is unavailable.
+Only the gateway publishes a port, bound to loopback. Containers run as UID 10001, with read-only filesystems and no added capabilities. `/gateway healthcheck` needs no shell or curl. Native and linux/amd64 image builds and Compose smoke tests have been executed. The final amd64 run also passed the k6 constant-arrival-rate load test and fixable HIGH/CRITICAL image scan gates. The local restoration test explicitly redeploys the stable image. AWS automatic rollback is still pending the source connection authorization.
 
 ## API and configuration
 

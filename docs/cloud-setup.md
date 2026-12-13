@@ -1,6 +1,6 @@
 # Cloud setup
 
-No cloud resources have been created. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
+The dedicated demo stack is now provisioned in ap-south-1. ECS routes and secret-injected admin authentication pass live checks. The GitHub source connection remains PENDING and must be authorized in the AWS console before a commit-triggered release can run. The remaining instructions are the reproducible setup procedure. Existing state and resources must be inspected before running setup again. Before running mutations, confirm the intended account/profile, spending budget, dedicated repository and demo branch, notification address, TLS certificate/domain or temporary restricted HTTP mode, and egress topology. Never paste credentials into chat. Use AWS SSO or another short-lived profile.
 
 ## 1. Inspect and approve bootstrap
 
@@ -29,7 +29,7 @@ Do not use command-line plaintext tokens or enable shell tracing. Rotate with an
 
 ## 2. Prepare source and images
 
-Use a dedicated GitHub repo and branch. A local Git repository is included. No remote has been configured or pushed. Authorize a GitHub CodeConnections installation through the account owner and copy its AVAILABLE connection ARN. The Terraform pipeline accepts an existing authorized connection so it never assumes permission to install an application on GitHub.
+Use a dedicated GitHub repo and branch. The remote is https://github.com/ayushi-work/sentinel-uc13 and the source branch is demo. The repository is private. Authorize a GitHub CodeConnections installation through the account owner and copy its AVAILABLE connection ARN. The Terraform pipeline accepts an existing authorized connection so it never assumes permission to install an application on GitHub.
 
 After installing the pinned scanners and starting a Docker engine, set repository URIs from bootstrap outputs and run the image bootstrap.
 
@@ -67,3 +67,5 @@ Confirm the SNS email subscription and ECS stability. Confirm gateway and mock t
 After each release, run `terraform plan` with the real backend and review for unexpected listener or task changes. CI validates configuration with a mocked provider, which does not establish account permissions, quotas, service acceptance or live deployment behavior.
 
 After the final demo, stop load, stop triggers and wait for deployment completion. Back up state. Inventory dedicated versioned artifact/state bucket contents and ECR images. Repositories and buckets deliberately refuse forced deletion, so reviewed project data removal is required before destroy. Do not remove rollback images before the evaluation ends. Use `make destroy` for runtime after reviewing the destroy plan. Destroy bootstrap last only with explicit authorization, a state backup and an inventory of resources. Secrets and KMS keys have recovery/deletion waiting periods. Run verify-cleanup.sh, inspect project-tagged and untagged leftovers, and reconcile delayed billing. No teardown has been executed.
+
+The gateway uses explicit task-set/target-health checks. Its Terraform rolling-service stability waiter is disabled because CODE_DEPLOY services report task sets instead of rolling deployments. Backend rolling-service waiters remain enabled. Cloud Map mock records rely on ECS task registration/deregistration, without custom service-discovery health probes.

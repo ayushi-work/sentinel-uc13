@@ -122,9 +122,6 @@
               }
             ]
           }
-        ],
-        "health_check_custom_config": [
-          {}
         ]
       }
     },
@@ -276,7 +273,7 @@
           "aws_iam_role_policy.execution",
           "aws_lb_listener.production"
         ],
-        "wait_for_steady_state": true
+        "wait_for_steady_state": false
       },
       "backend": {
         "for_each": "${toset([\"users\",\"products\",\"orders\"])}",

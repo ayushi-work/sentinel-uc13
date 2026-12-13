@@ -3,7 +3,10 @@ set -euo pipefail
 : "${CLUSTER:?}" "${LISTENER_ARN:?}" "${APPLICATION:?}" "${DEPLOYMENT_GROUP:?}"
 dir="evidence/raw/$(date -u +%Y%m%dT%H%M%SZ)";mkdir -p "$dir";chmod 700 "$dir"
 aws ecs describe-services --cluster "$CLUSTER" --services gateway users products orders >"$dir/services.json"
-aws ecs describe-task-sets --cluster "$CLUSTER" --service gateway >"$dir/task-sets.json"
+task_sets=$(aws ecs describe-services --cluster "$CLUSTER" --services gateway --query 'services[0].taskSets[].taskSetArn' --output text)
+[[ -n "$task_sets" && "$task_sets" != None ]] || { echo 'Gateway task sets are missing'; exit 1; }
+read -r -a task_set_arns <<< "$task_sets"
+aws ecs describe-task-sets --cluster "$CLUSTER" --service gateway --task-sets "${task_set_arns[@]}" >"$dir/task-sets.json"
 aws elbv2 describe-listeners --listener-arns "$LISTENER_ARN" >"$dir/listeners.json"
 for arn in ${TARGET_GROUP_ARNS:?space-separated ARNs}; do aws elbv2 describe-target-health --target-group-arn "$arn" >"$dir/health-${arn##*/}.json";done
 for alarm in ${ALARM_NAMES:?space-separated names}; do

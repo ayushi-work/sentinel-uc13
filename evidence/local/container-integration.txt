@@ -1,0 +1,278 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.28kB done
+#1 DONE 0.0s
+
+#2 [gateway internal] load build definition from Dockerfile.gateway
+#2 DONE 0.0s
+
+#3 [users internal] load build definition from Dockerfile.mock
+#3 transferring dockerfile: 760B done
+#3 DONE 0.0s
+
+#2 [gateway internal] load build definition from Dockerfile.gateway
+#2 transferring dockerfile: 775B done
+#2 DONE 0.0s
+
+#4 [gateway internal] load metadata for gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#4 DONE 0.0s
+
+#5 [users internal] load metadata for docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
+#5 DONE 0.0s
+
+#6 [users internal] load .dockerignore
+#6 transferring context: 141B done
+#6 DONE 0.0s
+
+#7 [users stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#7 resolve gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 0.0s done
+#7 DONE 0.0s
+
+#8 [gateway build 1/6] FROM docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
+#8 resolve docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff 0.0s done
+#8 DONE 0.0s
+
+#9 [gateway internal] load build context
+#9 transferring context: 899B done
+#9 DONE 0.0s
+
+#10 [gateway build 3/6] COPY go.mod ./
+#10 CACHED
+
+#11 [gateway build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [gateway build 4/6] COPY cmd ./cmd
+#12 CACHED
+
+#13 [gateway build 5/6] COPY internal ./internal
+#13 CACHED
+
+#14 [users build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=local" -o /app ./cmd/mock
+#14 CACHED
+
+#15 [users stage-1 2/2] COPY --from=build --chown=10001:10001 /app /mock
+#15 CACHED
+
+#16 [users] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:da197b267cfe57ec25d378e961fe6c6060cc1ac7c91ea1fb0b419701cb3e5601 done
+#16 exporting config sha256:2d3f3cf25fae419c515913918822229e9d4f1ab975e8b05484fccaee957a0161 done
+#16 exporting attestation manifest sha256:eb4ccda4118ecdb877e7ac0c29d55243ef0010a46d38830c31a81d64cd8b9c81 0.0s done
+#16 exporting manifest list sha256:18dc120bd6d96cb53a5544e08fc663264403008cbc968ed09d1bdc4710fed7e0 done
+#16 naming to docker.io/library/sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3 done
+#16 unpacking to docker.io/library/sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3 done
+#16 DONE 0.2s
+
+#17 [gateway build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable" -o /app ./cmd/gateway
+#17 ...
+
+#18 [users] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#17 [gateway build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable" -o /app ./cmd/gateway
+#17 DONE 17.6s
+
+#7 [gateway stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#7 CACHED
+
+#19 [gateway stage-1 2/2] COPY --from=build --chown=10001:10001 /app /gateway
+#19 DONE 0.1s
+
+#20 [gateway] exporting to image
+#20 exporting layers
+#20 exporting layers 0.6s done
+#20 exporting manifest sha256:8c809cd8b647d45cf1eece64fec1ac9bed6387d39b69d3ed60897fcd8089e691 0.0s done
+#20 exporting config sha256:1aa4c8b6beceae869d22c1e3d9d4aeb8484889ca6c9b8e4671515c67478f53bb 0.0s done
+#20 exporting attestation manifest sha256:04558c6bb0d8ea66bd01ae6c04acd0480cd3005d441975afe4d4a6b994b1f115 0.0s done
+#20 exporting manifest list sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68
+#20 exporting manifest list sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68 0.0s done
+#20 naming to docker.io/library/sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable done
+#20 unpacking to docker.io/library/sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable 0.1s done
+#20 DONE 0.9s
+
+#21 [gateway] resolving provenance for metadata file
+#21 DONE 0.1s
+ sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3  Built
+ sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable  Built
+ Network sentinel-validation_private  Creating
+ Network sentinel-validation_private  Created
+ Container sentinel-validation-orders-1  Creating
+ Container sentinel-validation-users-1  Creating
+ Container sentinel-validation-products-1  Creating
+ Container sentinel-validation-users-1  Created
+ Container sentinel-validation-orders-1  Created
+ Container sentinel-validation-products-1  Created
+ Container sentinel-validation-gateway-1  Creating
+ Container sentinel-validation-gateway-1  Created
+ Container sentinel-validation-orders-1  Starting
+ Container sentinel-validation-users-1  Starting
+ Container sentinel-validation-products-1  Starting
+ Container sentinel-validation-orders-1  Started
+ Container sentinel-validation-users-1  Started
+ Container sentinel-validation-products-1  Started
+ Container sentinel-validation-gateway-1  Starting
+ Container sentinel-validation-gateway-1  Started
+ Container sentinel-validation-gateway-1  Waiting
+ Container sentinel-validation-users-1  Waiting
+ Container sentinel-validation-products-1  Waiting
+ Container sentinel-validation-orders-1  Waiting
+ Container sentinel-validation-users-1  Healthy
+ Container sentinel-validation-orders-1  Healthy
+ Container sentinel-validation-products-1  Healthy
+ Container sentinel-validation-gateway-1  Healthy
+Smoke passed, fault=false
+{"release": "stable", "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable", "image_id": "sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68", "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""}
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.28kB done
+#1 DONE 0.0s
+
+#2 [gateway internal] load build definition from Dockerfile.gateway
+#2 transferring dockerfile: 775B done
+#2 DONE 0.0s
+
+#3 [users internal] load build definition from Dockerfile.mock
+#3 transferring dockerfile: 760B 0.0s done
+#3 DONE 0.0s
+
+#4 [gateway internal] load metadata for docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
+#4 DONE 0.0s
+
+#5 [users internal] load metadata for gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#5 DONE 0.6s
+
+#6 [gateway internal] load .dockerignore
+#6 transferring context: 141B done
+#6 DONE 0.0s
+
+#7 [gateway stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#7 resolve gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 0.0s done
+#7 DONE 0.0s
+
+#8 [gateway build 1/6] FROM docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
+#8 resolve docker.io/library/golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff 0.0s done
+#8 DONE 0.0s
+
+#9 [gateway internal] load build context
+#9 transferring context: 899B 0.0s done
+#9 DONE 0.0s
+
+#10 [gateway build 2/6] WORKDIR /src
+#10 CACHED
+
+#11 [gateway build 4/6] COPY cmd ./cmd
+#11 CACHED
+
+#12 [users build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=local" -o /app ./cmd/mock
+#12 CACHED
+
+#13 [gateway build 3/6] COPY go.mod ./
+#13 CACHED
+
+#14 [users stage-1 2/2] COPY --from=build --chown=10001:10001 /app /mock
+#14 CACHED
+
+#15 [gateway build 5/6] COPY internal ./internal
+#15 CACHED
+
+#16 [users] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:da197b267cfe57ec25d378e961fe6c6060cc1ac7c91ea1fb0b419701cb3e5601 done
+#16 exporting config sha256:2d3f3cf25fae419c515913918822229e9d4f1ab975e8b05484fccaee957a0161 done
+#16 exporting attestation manifest sha256:e6d6bbf837df096e3d48d58e396575c17e18a6b3f462440d9bd0520381a79d5d 0.0s done
+#16 exporting manifest list sha256:8d8dd9b6266f0b89c515ec3a04ec5b0cb6766e263bacb0454a4bdcef34f0af29 0.0s done
+#16 naming to docker.io/library/sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3 done
+#16 unpacking to docker.io/library/sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3 done
+#16 DONE 0.2s
+
+#17 [gateway build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault" -o /app ./cmd/gateway
+#17 ...
+
+#18 [users] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#17 [gateway build 6/6] RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault" -o /app ./cmd/gateway
+#17 DONE 12.5s
+
+#7 [gateway stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+#7 CACHED
+
+#19 [gateway stage-1 2/2] COPY --from=build --chown=10001:10001 /app /gateway
+#19 DONE 0.1s
+
+#20 [gateway] exporting to image
+#20 exporting layers
+#20 exporting layers 0.4s done
+#20 exporting manifest sha256:f4b2b7663eee739f9a00b2f035afa8ebb7a8f3abea6e4911b40de9ac0a069221 done
+#20 exporting config sha256:e0932cdc9bd8a4721a9e3dddee0133ca9ea6994b9c602d0fef9fda6899245ed5 done
+#20 exporting attestation manifest sha256:abe45b5906b2aed76e4456348f150844f36488acd5992624ca4a23872ab10941 0.0s done
+#20 exporting manifest list sha256:8bb594e2dcc6a38e3be0d869f09aaf93f7e09ab4002dffae5c7a8fb5425e8966 done
+#20 naming to docker.io/library/sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault done
+#20 unpacking to docker.io/library/sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault 0.1s done
+#20 DONE 0.7s
+
+#21 [gateway] resolving provenance for metadata file
+#21 DONE 0.0s
+ sentinel-mock:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3  Built
+ sentinel-gateway:98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault  Built
+ Container sentinel-validation-products-1  Recreate
+ Container sentinel-validation-users-1  Recreate
+ Container sentinel-validation-orders-1  Recreate
+ Container sentinel-validation-users-1  Recreated
+ Container sentinel-validation-orders-1  Recreated
+ Container sentinel-validation-products-1  Recreated
+ Container sentinel-validation-gateway-1  Recreate
+ Container sentinel-validation-gateway-1  Recreated
+ Container sentinel-validation-users-1  Starting
+ Container sentinel-validation-products-1  Starting
+ Container sentinel-validation-orders-1  Starting
+ Container sentinel-validation-products-1  Started
+ Container sentinel-validation-users-1  Started
+ Container sentinel-validation-orders-1  Started
+ Container sentinel-validation-gateway-1  Starting
+ Container sentinel-validation-gateway-1  Started
+ Container sentinel-validation-gateway-1  Waiting
+ Container sentinel-validation-users-1  Waiting
+ Container sentinel-validation-products-1  Waiting
+ Container sentinel-validation-orders-1  Waiting
+ Container sentinel-validation-products-1  Healthy
+ Container sentinel-validation-orders-1  Healthy
+ Container sentinel-validation-users-1  Healthy
+ Container sentinel-validation-gateway-1  Healthy
+Smoke passed, fault=true
+{"release": "fault", "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-fault", "image_id": "sha256:8bb594e2dcc6a38e3be0d869f09aaf93f7e09ab4002dffae5c7a8fb5425e8966", "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""}
+ Container sentinel-validation-products-1  Running
+ Container sentinel-validation-orders-1  Running
+ Container sentinel-validation-users-1  Running
+ Container sentinel-validation-gateway-1  Recreate
+ Container sentinel-validation-gateway-1  Recreated
+ Container sentinel-validation-gateway-1  Starting
+ Container sentinel-validation-gateway-1  Started
+ Container sentinel-validation-orders-1  Waiting
+ Container sentinel-validation-gateway-1  Waiting
+ Container sentinel-validation-users-1  Waiting
+ Container sentinel-validation-products-1  Waiting
+ Container sentinel-validation-users-1  Healthy
+ Container sentinel-validation-products-1  Healthy
+ Container sentinel-validation-orders-1  Healthy
+ Container sentinel-validation-gateway-1  Healthy
+Smoke passed, fault=false
+{"release": "recovered", "version": "98a789ae327c56b5a81e7c79c645e5da1ef6d6e3-stable", "image_id": "sha256:fa374c769e36c3c26d837c443e6be7b397aaa903ea508c69cf479a0ae127bc68", "controls": "\"10001:10001\" true [\"ALL\"] \"healthy\""}
+Container integration passed. Local recovery was a deliberate stable redeployment.
+ Container sentinel-validation-gateway-1  Stopping
+ Container sentinel-validation-gateway-1  Stopped
+ Container sentinel-validation-gateway-1  Removing
+ Container sentinel-validation-gateway-1  Removed
+ Container sentinel-validation-orders-1  Stopping
+ Container sentinel-validation-users-1  Stopping
+ Container sentinel-validation-products-1  Stopping
+ Container sentinel-validation-users-1  Stopped
+ Container sentinel-validation-users-1  Removing
+ Container sentinel-validation-orders-1  Stopped
+ Container sentinel-validation-orders-1  Removing
+ Container sentinel-validation-products-1  Stopped
+ Container sentinel-validation-products-1  Removing
+ Container sentinel-validation-users-1  Removed
+ Container sentinel-validation-orders-1  Removed
+ Container sentinel-validation-products-1  Removed
+ Network sentinel-validation_private  Removing
+ Network sentinel-validation_private  Removed
