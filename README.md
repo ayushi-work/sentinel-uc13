@@ -2,7 +2,7 @@
 
 A Go API gateway for UC13, ECS Blue-Green Deployment with Alarm-Based Auto Rollback. Sentinel routes requests to three mock APIs. An isolated faulty release keeps its health endpoint working while two real routes fail, allowing CloudWatch target error alarms to stop CodeDeploy and restore the previous release.
 
-The application is deployed to a dedicated AWS demo environment. All routes, version headers and secret-injected admin access pass live smoke tests. The private source repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch demo. A commit-triggered pipeline deployed the stable release through a 10% canary. A later isolated fault returned 502 on products and orders, activated a CloudWatch 5xx alarm, and triggered a successful CodeDeploy automatic rollback. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for execution IDs, evidence and remaining work.
+The application is deployed to a dedicated AWS demo environment. All routes, version headers and secret-injected admin access pass live smoke tests. The private source repository is [ayushi-work/sentinel-uc13](https://github.com/ayushi-work/sentinel-uc13), branch demo. A commit-triggered pipeline deployed the stable release through a 10% canary. A later isolated fault returned 502 on products and orders, activated a CloudWatch 5xx alarm, and triggered a successful CodeDeploy automatic rollback. See the [exam guide](EXAM_GUIDE.md) for a presentation script, [current handoff](HANDOFF.md) for continuation, and [implementation status](IMPLEMENTATION_STATUS.md) for execution IDs and evidence.
 
 ## Run locally
 

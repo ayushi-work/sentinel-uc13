@@ -7,3 +7,5 @@ For cloud evaluation, collect architecture and real placement as 01-architecture
 The collector writes unredacted AWS output under ignored raw/ with directory mode 700. Review and redact account identity, email addresses, internal URLs, tokens and signed URLs before moving any evidence into a public repository. Capture timestamps in UTC and Asia/Kolkata and distinguish sampled request counts from exact measurements. Screenshots and video must come from the actual environment.
 
 Shareable console captures from the live test are `local/fault-pipeline.jpg`, `local/automatic-rollback.jpg`, and `local/alarm-history.jpg`. The corresponding redacted measurements are `local/fault-rollout-summary.json`, `local/fault-metric-sample.json`, `local/rollback-notifications.json`, `local/clean-rollout-summary.json`, and `local/clean-release-smoke.json`.
+
+The documented final clean release also has `local/documented-clean-rollout-summary.json`. Its private 25-minute k6 result is `raw/clean-load.txt` with 45,003 requests, zero failures and zero dropped iterations.
