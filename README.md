@@ -54,7 +54,7 @@ Logs omit bodies, tokens, raw paths and query values. Incoming forwarding header
 
 Read [architecture](docs/architecture.md), [security](docs/security.md), [cloud setup](docs/cloud-setup.md), [runbook](docs/runbook.md), [cost](docs/cost.md), [rubric map](docs/rubric.md), and [viva notes](docs/viva.md).
 
-Terraform modules cover the VPC, SGs, registry, compute, observability and pipeline. Both bootstrap and runtime configurations pin Terraform 1.16.1 and AWS provider 6.75.0 with lockfiles. Source is in Terraform's JSON configuration format (`main.tf.json`), supported directly by the CLI. Example configuration files contain placeholders, never account credentials.
+The infrastructure is ordinary, readable `.tf` files. Start at `infra/environments/demo/main.tf` for the live stack or `infra/bootstrap/main.tf` for the state bucket, key, secret metadata and image repositories. Six small modules separate network, security, compute, monitoring, pipeline and registry resources. Terraform 1.16.1 and AWS provider 6.75.0 are pinned. Example configuration files contain placeholders, never account credentials.
 
 Pipeline flow is GitHub connection → CodeBuild tests and scanners → immutable ECR digest → CodeDeployToECS canary → CloudWatch alarm-driven rollback. Bootstrap and pipeline use the same task template. `deploy/release.json` carries release-specific upstreams. Images retain immutable SHA tags and tagged rollback versions are not expired automatically. A retry of an existing SHA fails explicitly until provenance is reviewed.
 
@@ -64,4 +64,4 @@ CloudWatch rollback applies during the active CodeDeploy monitoring window. It r
 
 The demo uses one NAT gateway and one task per backend. These are availability trade-offs. Set egress_mode to `ha` and backend_count to 2 for the larger topology, or choose endpoint-only egress after pricing it. Gateway count defaults to two. Autoscaling is deferred to keep the rollback experiment stable. The token bucket is per process, so adding replicas increases aggregate quota. Cloud Map DNS is resolved on new connections and persistent connections may outlive DNS TTL, so DNS does not provide strict round robin. Explicit URL lists do provide round robin. External TLS needs an issued ACM certificate and a DNS record under your control. Internal ALB-to-task traffic uses HTTP. No real auth system, payments, database or CDN is included.
 
-The original handoff is preserved in [AGENT_HANDOFF.md](AGENT_HANDOFF.md). Evidence requirements are tracked in [evidence/README.md](evidence/README.md).
+The [exam guide](EXAM_GUIDE.md) is the presentation entry point, the [handoff](HANDOFF.md) is the continuation entry point, and [evidence/README.md](evidence/README.md) indexes proof of the AWS test.

@@ -1,6 +1,6 @@
 # Sentinel handoff for the next agent
 
-This is the **current implementation handoff**, written after the AWS rollback test. Read [EXAM_GUIDE.md](EXAM_GUIDE.md) for the explanation and exam demo, [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for measured results, and [AGENT_HANDOFF.md](AGENT_HANDOFF.md) for the original assignment specification. The original handoff's opening status says the project was not implemented; that statement is historical and is superseded by the live evidence here. Treat the user's current request and approvals as authoritative. Do not infer permission for new cloud spending, a repeated fault test, TLS changes or teardown from this file alone.
+This is the **current implementation handoff**, written after the AWS rollback test. Read [EXAM_GUIDE.md](EXAM_GUIDE.md) for the explanation and exam demo and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for measured results. The original assignment handoff was removed from this lean repository after implementation; it is available separately from the user if needed. Treat the user's current request and approvals as authoritative. Do not infer permission for new cloud spending, a repeated fault test, TLS changes or teardown from this file alone.
 
 ## Repository and deployed environment
 
@@ -13,11 +13,11 @@ This is the **current implementation handoff**, written after the AWS rollback t
 | Names | Cluster, pipeline, CodeDeploy application and group `sentinel-demo`; ECS gateway service `gateway`; mock services `users`, `products`, `orders` |
 | Live API | `http://sentinel-demo-1666732090.ap-south-1.elb.amazonaws.com`, restricted to the previously approved public client IP |
 | GitHub connection | `sentinel-demo-github` is AVAILABLE and the AWS Connector installation is scoped to only `ayushi-work/sentinel-uc13` |
-| Last verified pushed source before this handoff edit | `132de3e907ad80dbc058c9cb211873a0b216b8f3` |
-| Last verified pipeline/deployment | Pipeline `ae72c5f1-e4cf-4d8b-b7fd-e02101264e42` and CodeDeploy `d-UP3NLB67M`, both SUCCEEDED |
-| Last verified ECS state | Gateway task definition revision 5 is the sole PRIMARY task set, STEADY_STATE, two running tasks. All four project alarms are OK. |
+| Last fully verified source before the HCL refactor | `cfe680b01f24e342e0f2faab90a64cbe34d5c45a` |
+| Last fully verified pipeline/deployment | Pipeline `44234dda-4d13-41f6-a6b9-69b9d5e4a225` and CodeDeploy `d-3X4FVJ67M`, both SUCCEEDED |
+| Last fully verified ECS state | Gateway task definition revision 6 is PRIMARY and STEADY_STATE with two running tasks. All four project alarms were OK. |
 
-**Read this state dynamically.** Pushing this handoff and exam guide to `demo` will itself start another pipeline and produce a new SHA, image, task definition and deployment. Do not use the table above as proof of what is current after that push. Run the read-only checks below. The live endpoint may time out if the next agent's public IP differs from the approved CIDR. Do not broaden ingress as a troubleshooting shortcut.
+**Read this state dynamically.** Pushing the HCL refactor to `demo` will itself start another pipeline and produce a new SHA, image, task definition and deployment. Do not use the table above as proof of what is current after that push. Run the read-only checks below. The HCL refactor passed `terraform validate` and real bootstrap/runtime `terraform plan -detailed-exitcode` with no changes before push. The live endpoint may time out if the next agent's public IP differs from the approved CIDR. Do not broaden ingress as a troubleshooting shortcut.
 
 ## What was proved
 
@@ -54,9 +54,9 @@ The identity command exposes the full account ID and principal locally; avoid po
 - `cmd/gateway`, `internal/config`, `internal/proxy`, `internal/ratelimit`, `internal/middleware`, `internal/server` implement the Go proxy. `cmd/mock`, `internal/mock` implement the stateless backends. `tests/` covers routing, limits, concurrency, errors and artifact rendering.
 - `deploy/release.json` is currently the **stable** profile. `tests/fixtures/fault-release.json` is the intentional cloud fault; `tests/fixtures/stable-release.json` is the stable reference. Do not leave the fault in the deployment branch.
 - `deploy/buildspec.yml`, `scripts/ci-build.sh`, `scripts/render-taskdef.py`, `deploy/taskdef.template.json` and `deploy/appspec.yaml` implement the build and CodeDeploy artifact contract. The gateway image tag is the Git SHA and deployment uses its digest. Trivy and govulncheck are pinned; do not weaken their exit gates.
-- `infra/bootstrap/` creates KMS, versioned encrypted state storage, ECR repositories and secret metadata. `infra/environments/demo/` configures the deployed runtime; `infra/modules/` contains network, security, compute, observability and pipeline. Real local tfvars/backend files and state are ignored and sensitive. Runtime Terraform state is in the configured encrypted S3 backend with lockfiles; bootstrap state is local and protected. Do not delete or migrate either without a reviewed plan.
-- `scripts/collect-evidence.sh`, `scripts/smoke.sh`, `tests/load.js` and `docs/runbook.md` describe repeatable checks. `scripts/demo.sh` only prints instructions; it does not deploy anything.
-- `IMPLEMENTATION_STATUS.md` and `evidence/README.md` record what was actually verified. `EXAM_GUIDE.md` is the student-facing walkthrough. `AGENT_HANDOFF.md` is the initial specification, not a current status report.
+- `infra/bootstrap/main.tf` creates KMS, versioned encrypted state storage, ECR repositories and secret metadata. `infra/environments/demo/main.tf` configures the deployed runtime; `infra/modules/` contains six readable `.tf` modules for network, security, compute, observability, pipeline and registry. Real local tfvars/backend files and state are ignored and sensitive. Runtime Terraform state is in the configured encrypted S3 backend with lockfiles; bootstrap state is local and protected. Do not delete or migrate either without a reviewed plan.
+- `scripts/collect-evidence.sh`, `scripts/smoke.sh`, `tests/load.js` and `docs/runbook.md` describe repeatable checks.
+- `IMPLEMENTATION_STATUS.md` and `evidence/README.md` record what was actually verified. `EXAM_GUIDE.md` is the student-facing walkthrough.
 
 ## Authorization, cost and unfinished work
 

@@ -4,7 +4,7 @@
 |---|---:|---|---|
 | Problem and architecture | 8 | architecture.md, network/security modules | Actual two-AZ task placement recorded; presentation diagram can be added |
 | AWS services | 12 | compute, registry, pipeline, observability | Complete live pipeline and automatic rollback recorded |
-| IaC | 10 | Modular Terraform JSON, bootstrap, lockfiles, example backend | Real plans after success and rollback reported no drift |
+| IaC | 10 | Readable Terraform `.tf` modules, bootstrap, lockfiles, example backend | Real plans after success and rollback reported no drift |
 | CI/CD | 10 | buildspec, ci-build, task template, CodeDeployToECS | Commit-triggered success, canary, fault and rollback verified |
 | Security | 8 | Roles/SGs, secret injection, pinned scanners | External TLS remains pending under the approved HTTP exception |
 | Monitoring | 7 | Four A/B alarms, dashboard, SNS/EventBridge | Actual metrics, alarm history and received notifications recorded |
