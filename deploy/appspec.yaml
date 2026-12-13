@@ -3,7 +3,7 @@ Resources:
   - TargetService:
       Type: AWS::ECS::Service
       Properties:
-        TaskDefinition: <TASK_DEFINITION>
+        TaskDefinition: <TASK_DEFINITION> # filled in by the deploy action
         LoadBalancerInfo:
-          ContainerName: gateway
+          ContainerName: app
           ContainerPort: 8080

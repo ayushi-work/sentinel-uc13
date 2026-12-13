@@ -1,4 +1,0 @@
-owner = "your-name"
-state_bucket = "YOUR-GLOBALLY-UNIQUE-STATE-BUCKET"
-region = "ap-south-1"
-prefix = "sentinel-demo"

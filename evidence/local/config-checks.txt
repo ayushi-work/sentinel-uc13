@@ -1,5 +1,0 @@
-Commands executed successfully
-ADMIN_TOKEN=compose-validation-only docker compose config --quiet
-ADMIN_TOKEN=compose-validation-only docker compose -f compose.yaml -f compose.fault.yaml config --quiet
-for script in scripts/*.sh; do bash -n "$script" || exit; done
-The Compose commands parse configuration without starting containers.
