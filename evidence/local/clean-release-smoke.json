@@ -1,0 +1,30 @@
+{
+  "time_utc": "2026-12-13T17:50:08.206675+00:00",
+  "routes": {
+    "/health": {
+      "status": 200,
+      "version": "77781356c6d5acaf19af5881ff6731808c97d93e",
+      "body": "{\"status\":\"ok\"}\n"
+    },
+    "/version": {
+      "status": 200,
+      "version": "77781356c6d5acaf19af5881ff6731808c97d93e",
+      "body": "{\"git_sha\":\"77781356c6d5acaf19af5881ff6731808c97d93e\",\"version\":\"77781356c6d5acaf19af5881ff6731808c97d93e\"}\n"
+    },
+    "/users": {
+      "status": 200,
+      "version": "77781356c6d5acaf19af5881ff6731808c97d93e",
+      "body": null
+    },
+    "/products": {
+      "status": 200,
+      "version": "77781356c6d5acaf19af5881ff6731808c97d93e",
+      "body": null
+    },
+    "/orders": {
+      "status": 200,
+      "version": "77781356c6d5acaf19af5881ff6731808c97d93e",
+      "body": null
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "label": "clean-rollout",
+  "request_count": 1388,
+  "responses_by_status": {
+    "200": 1388
+  },
+  "responses_by_version": {
+    "5d56c4560a9b76e488965371cd52026acc05993f": 678,
+    "77781356c6d5acaf19af5881ff6731808c97d93e": 710
+  },
+  "first_request_utc": "2026-12-13T17:41:36.153941+00:00",
+  "last_request_utc": "2026-12-13T17:56:02.492619+00:00",
+  "listener_weight_observations": [
+    {
+      "a_b_weight": "0/100",
+      "samples": 6,
+      "first_utc": "20261213T174136Z",
+      "last_utc": "20261213T174341Z"
+    },
+    {
+      "a_b_weight": "10/90",
+      "samples": 12,
+      "first_utc": "20261213T174406Z",
+      "last_utc": "20261213T174844Z"
+    },
+    {
+      "a_b_weight": "100/0",
+      "samples": 17,
+      "first_utc": "20261213T174909Z",
+      "last_utc": "20261213T175546Z"
+    }
+  ]
+}

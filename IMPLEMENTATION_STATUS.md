@@ -17,6 +17,9 @@ Sentinel is implemented in the authorized AWS demo account in ap-south-1. The pr
 | Alarm | Target group A 5xx alarm crossed the 5% threshold on two consecutive 60-second periods, with 60.98% and 67.93%, then changed to ALARM. | `evidence/local/fault-metric-sample.json`, private alarm history and SNS email |
 | Automatic rollback | CodeDeploy stopped the fault with `ALARM_ACTIVE` and created rollback `d-6JMPSV47M`, which succeeded. Listener returned to stable target group B at 100%; stable revision 2 remained PRIMARY with two tasks. The fault pipeline failed as expected. | Private AWS API snapshots, console screenshot and SNS emails |
 | Notification | The designated email received CloudWatch ALARM, CodePipeline FAILED and CodeDeploy rollback SUCCEEDED notifications. | Private Gmail verification |
+| Fault load | The controlled 35-minute k6 run sent 63,000 route requests. It recorded 569 expected HTTP failures while the faulty canary had traffic, then continued through rollback and the next clean canary. | Private `evidence/raw/fault-load.txt` |
+| Clean restoration | SHA `77781356c6d5acaf19af5881ff6731808c97d93e` passed pipeline `5c86b67d-a731-430b-a9fc-4d573de06036` and CodeDeploy `d-SEJH5M47M`. Gateway task definition revision 4 became the only PRIMARY task set with two running tasks. All four alarms returned to OK. | `evidence/local/clean-rollout-summary.json`, `evidence/local/clean-release-smoke.json`, private AWS snapshots |
+| Clean routes and IaC | The route observer captured 1,388 responses, all 200, across 0/100, 10/90 and 100/0 listener weights. Smoke checks returned 200 on five endpoints with the clean SHA. A real Terraform plan after release reported no changes. | `evidence/local/clean-rollout-summary.json`, `evidence/local/clean-release-smoke.json`, private Terraform plan |
 
 The live URL is `http://sentinel-demo-1666732090.ap-south-1.elb.amazonaws.com` and ingress is restricted to the approved client IP. HTTP was approved for this temporary demo. External TLS remains unmet. Public source and evidence omit credentials, secret values, Terraform state and raw cloud logs. Private raw evidence is excluded from Git and the source archive.
 
@@ -28,9 +31,7 @@ Go 1.26.12, Terraform 1.16.1, AWS provider 6.75.0 and the production image diges
 
 ## Remaining work
 
-1. Restore `deploy/release.json` to the stable profile, push the clean branch and verify its final pipeline deployment. Keep the fault in Git history and the explicit fixture for a repeatable demonstration.
-2. Let the error alarm return to OK, finish post-rollback load and route evidence, and rerun a real Terraform plan after the final release.
-3. Complete a full AWS Pricing Calculator share/export. Verified Mumbai Price List rates and a core cost scenario are in `docs/cost.md`; the subtotal excludes some managed-service charges.
-4. After the evaluation and explicit teardown authorization, remove the dedicated resources and verify residual resources and billing. The running stack consumes credits. Credits are not a hard spending cap.
+1. Complete a full AWS Pricing Calculator share/export. Verified Mumbai Price List rates and a core cost scenario are in `docs/cost.md`; the subtotal excludes some managed-service charges.
+2. After the evaluation and explicit teardown authorization, remove the dedicated resources and verify residual resources and billing. The running stack consumes credits. Credits are not a hard spending cap.
 
 Earlier CodeConnections `No Branch` and `No Commit` failures were caused by the missing GitHub AWS Connector installation, even though the connection itself showed AVAILABLE. The account owner installed it for only `ayushi-work/sentinel-uc13`; subsequent push-triggered source actions succeeded. Diagnostic records are in `evidence/local/pipeline-source-diagnostic.json`. The deliberately faulty release was a controlled test against this dedicated demo stack. No manual alarm-state injection or manual traffic shift was used.
