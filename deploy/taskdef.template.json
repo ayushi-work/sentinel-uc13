@@ -1,0 +1,94 @@
+{
+  "family": "${FAMILY}",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "${TASK_CPU}",
+  "memory": "${TASK_MEMORY}",
+  "runtimePlatform": {
+    "operatingSystemFamily": "LINUX",
+    "cpuArchitecture": "X86_64"
+  },
+  "executionRoleArn": "${EXECUTION_ROLE_ARN}",
+  "taskRoleArn": "${TASK_ROLE_ARN}",
+  "containerDefinitions": [
+    {
+      "name": "gateway",
+      "image": "${IMAGE_URI}",
+      "essential": true,
+      "user": "10001",
+      "readonlyRootFilesystem": true,
+      "stopTimeout": 30,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "8080"
+        },
+        {
+          "name": "APP_VERSION",
+          "value": "${COMMIT_SHA}"
+        },
+        {
+          "name": "USERS_UPSTREAMS",
+          "value": "${USERS_UPSTREAMS}"
+        },
+        {
+          "name": "PRODUCTS_UPSTREAMS",
+          "value": "${PRODUCTS_UPSTREAMS}"
+        },
+        {
+          "name": "ORDERS_UPSTREAMS",
+          "value": "${ORDERS_UPSTREAMS}"
+        },
+        {
+          "name": "UPSTREAM_TIMEOUT",
+          "value": "3s"
+        },
+        {
+          "name": "RATE_LIMIT_RPS",
+          "value": "100"
+        },
+        {
+          "name": "RATE_LIMIT_BURST",
+          "value": "200"
+        },
+        {
+          "name": "LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "ADMIN_TOKEN",
+          "valueFrom": "${ADMIN_SECRET_ARN}"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD",
+          "/gateway",
+          "healthcheck"
+        ],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 10
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${LOG_GROUP}",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

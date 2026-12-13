@@ -1,0 +1,21 @@
+version: 0.2
+env:
+  variables:
+    GOTOOLCHAIN: go1.26.12
+phases:
+  install:
+    runtime-versions:
+      golang: 1.26
+    commands:
+      - bash scripts/install-scanners.sh
+  build:
+    commands:
+      - bash scripts/ci-build.sh
+artifacts:
+  files:
+    - imageDetail.json
+    - taskdef.json
+    - appspec.yaml
+    - test-summary.txt
+    - trivy.json
+    - govulncheck.txt

@@ -1,0 +1,44 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+      args:
+        VERSION: ${APP_VERSION:-local-stable}
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      USERS_UPSTREAMS: http://users:8080
+      PRODUCTS_UPSTREAMS: http://products:8080
+      ORDERS_UPSTREAMS: http://orders:8080
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN in an ignored .env file}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [users, products, orders]
+    networks: [private]
+    healthcheck:
+      test: [CMD, /gateway, healthcheck]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  users: &mock
+    build:
+      context: .
+      dockerfile: Dockerfile.mock
+    environment:
+      SERVICE_NAME: users
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private]
+  products:
+    <<: *mock
+    environment:
+      SERVICE_NAME: products
+  orders:
+    <<: *mock
+    environment:
+      SERVICE_NAME: orders
+networks:
+  private:
+    driver: bridge

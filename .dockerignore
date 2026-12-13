@@ -1,0 +1,11 @@
+.git
+bin
+.terraform
+*.tfstate*
+*.tfvars
+.env
+evidence
+.cache
+**/.terraform
+**/*.tfstate*
+**/*.tfvars
