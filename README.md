@@ -58,7 +58,7 @@ terraform apply -var alert_email=you@example.com
 
 Then, once:
 1. Confirm the SNS subscription email AWS sends you.
-2. In the AWS console, CodePipeline, Settings, Connections: open the connection from the `github_connection` output and click **Update pending connection**. A GitHub owner of the repository must approve it.
+2. (Skip this if you already have an approved GitHub connection: pass `-var connection_arn=<arn>`.) In the AWS console, CodePipeline, Settings, Connections: open the connection from the `github_connection` output and click **Update pending connection**. A GitHub owner of the repository must approve it.
 3. Make sure `github_branch` (default `main`) is the branch you push to, or pass `-var github_branch=...`.
 
 Push a commit. The pipeline runs, and the placeholder container is replaced by our app. Open the `url` output.

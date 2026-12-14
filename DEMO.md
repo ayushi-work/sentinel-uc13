@@ -1,217 +1,198 @@
-# Demo and evaluation guide
+# Demo script (UC13: blue/green with alarm-based rollback)
 
-Total time about 15 minutes. Do the **Before the demo** part earlier, because the first deploy and the alarm take a few minutes each.
+Every command here was run against the real stack. About 25 minutes in total, because the canary waits 5 minutes on purpose. **Start Part 1 about 20 minutes before the evaluator arrives** so the slow parts are already done, then replay them in the console.
 
-## Where the marks are (70)
+## What happens, in one sentence
 
-| Criterion | Marks | What the evaluator looks for | What we show |
-|---|---:|---|---|
-| Architecture | 8 | Diagram with AZs and data flow, Well-Architected, HA reasoning | README diagram, "Why these choices", 2 tasks over AZs, 2 target groups |
-| AWS services | 12 | All listed services, working end to end | ECS, ECR, CodePipeline, CodeBuild, CodeDeploy, ALB, CloudWatch, SNS, all used in the demo |
-| IaC | 10 | No console setup, parameterised, repeatable create and destroy | `terraform apply`, variables (`env`, `region`, `github_repo`), `terraform destroy` |
-| CI/CD | 10 | Commit-triggered, test stage, versioned artifacts, rollback shown | Push starts the pipeline, tests in build, image tagged by commit, canary and rollback |
-| Security | 8 | No keys, least privilege, secrets store, encryption, restricted SGs, scanning | Step 2 below |
-| Monitoring | 7 | Logs, dashboard, alarms with notifications, failure and recovery | Steps 5 to 7 |
-| Cost and hygiene | 3 | Estimate, tags, cleanup evidence | Pricing Calculator export, tag query, destroy and check |
-| Docs and Git | 5 | README, meaningful commits, branching | Branch plus PR, commits from every member |
-| Demo and viva | 7 | Live demo, trade-offs, individual answers | Everyone can explain their part, see the Q&A at the bottom |
+`git push` starts CodePipeline, CodeBuild tests and builds an image into ECR, CodeDeploy sends 10% of traffic to the new version for 5 minutes, and if the CloudWatch 5xx alarm fires, CodeDeploy rolls back by itself and SNS emails us.
 
-### Things that would cost marks if we skip them
+## Real timings from our test run
 
-- **Commit history:** every team member should commit their own part. Work on a branch and merge by pull request. A single bulk commit is a "Needs Improvement".
-- **Evidence:** take screenshots or a screen recording of the rollback, the alarm history and the notification email. The task sheet lists them as a deliverable. Put them in `evidence/`.
-- **Pricing Calculator:** build the estimate on calculator.aws using the README table, export it, and put it in `evidence/`.
-- **Cleanup:** run `terraform destroy` after the demo and keep a screenshot of the proof (step 9). Hard rule 6 in the sheet.
-- **TLS (security, 8):** the rubric names encryption in transit. We use HTTP, so we can lose 1 or 2 marks there. If you want them back, add an HTTPS listener with an ACM certificate (a self-signed certificate imported into ACM works without a domain). Otherwise be ready to explain the trade-off.
+| Step | Time |
+|---|---|
+| Push to build finished | about 3 min |
+| Canary (10% traffic) | 5 min |
+| Pipeline fully green | about 13 min after the push |
+| Broken release: first 500s seen | about 4 min after the push |
+| Broken release: alarm fires, rollback done | about 7 min after the push |
+| Alarm back to OK after rollback | about 10 min (or reset it, see Part 5) |
 
-## Before the demo
+Evidence IDs from that run: good release `d-2BAQMGA7M`, broken release `d-M7CPJWA7M` (stopped by alarm), automatic rollback `d-HUG7T6B7M`.
+
+## Setup (once per terminal)
 
 ```sh
-# 1. AWS login (no keys), then check you are in the right account
-aws sso login
-aws sts get-caller-identity
-
-# 2. Create everything from code (about 5 minutes)
-cd ~/work-sentinel/repo/infra
-terraform init
-terraform apply -var alert_email=YOUR_EMAIL -var github_branch=simple
+export AWS_PROFILE=<your profile>
+export AWS_REGION=ap-south-1
+cd ~/work-sentinel/repo
+URL=http://$(aws elbv2 describe-load-balancers --names sentinel-simple --query 'LoadBalancers[0].DNSName' --output text)
+curl $URL
 ```
 
-Then do these once:
-1. Confirm the subscription email from AWS SNS.
-2. Console, CodePipeline, Settings, Connections: click **Update pending connection** (a GitHub owner of the repo must approve).
-3. In the console, CodePipeline, open `sentinel-demo` and click **Release change** (or push a commit). Wait until all three stages are green. The placeholder is now replaced by our app.
+`scripts/status.sh` prints the pipeline stages, the latest deployment, the alarms and the website's answer on one screen. Run it whenever you want to show progress.
 
-```sh
-# 3. Variables used in the demo
-export URL=$(terraform output -raw url)
-export ENV=demo
-cd ..
-curl $URL            # should say: hello from version <commit>
-```
-
-## Live demo script
-
-### 1. Infrastructure as code (IaC, 10)
-
-```sh
-cd infra
-ls *.tf                                   # split by concern
-terraform state list | wc -l              # number of resources, all from code
-terraform plan -var alert_email=x -var github_branch=simple | tail -3   # "No changes"
-```
-
-Say: the whole stack comes from these files. `var.env` lets us run a second copy (dev, demo) in the same account.
-
-### 2. Security (8)
-
-```sh
-# No keys in the repo
-git grep -iE 'AKIA|aws_secret|password' || echo "no hard-coded keys"
-
-# Secret lives in Parameter Store, encrypted
-aws ssm get-parameter --name /sentinel-demo/greeting --query 'Parameter.[Name,Type]'
-
-# Tasks only accept traffic from the load balancer
-aws ec2 describe-security-groups --filters Name=group-name,Values=sentinel-demo-task \
-  --query 'SecurityGroups[].IpPermissions[].UserIdGroupPairs[].GroupId'
-
-# Images are scanned on push
-aws ecr describe-repositories --query 'repositories[].[repositoryName,imageScanningConfiguration.scanOnPush]'
-aws ecr describe-image-scan-findings --repository-name sentinel-demo --image-id imageTag=$(git rev-parse --short=7 HEAD) \
-  --query 'imageScanFindings.findingSeverityCounts'
-```
-
-Say: every service uses an IAM role, nothing has an access key. Each role only gets what it needs. The artifact bucket is encrypted and private.
-
-### 3. Good release through the pipeline (CI/CD, 10)
+## Part 1. Release a healthy version (start this early)
 
 ```sh
 git commit --allow-empty -m "release: healthy version"
 git push
-
-# Watch the pipeline (repeat a few times)
-aws codepipeline get-pipeline-state --name sentinel-demo \
-  --query 'stageStates[].[stageName,latestExecution.status]' --output table
+scripts/status.sh
 ```
 
-Say: the push starts CodePipeline, CodeBuild runs go vet and go test inside the Docker build, pushes the image tagged with the commit, and writes the task definition. CodeDeploy then starts the canary.
-
-In a second terminal show traffic moving from the old version to the new:
+While it runs, in a second terminal show traffic moving from the old version to the new one:
 
 ```sh
-while true; do curl -s $URL; echo; sleep 1; done
+while true; do curl -s $URL; echo; sleep 2; done
 ```
+
+You will see mostly the old version and an occasional new one (the 10% canary). After 5 minutes it flips to 100% new.
+
+Explain: CodeDeploy runs the new version in the **green** target group next to the live **blue** one, and the ALB splits traffic between them.
+
+## Part 2. Infrastructure as code
 
 ```sh
-# Deployment status and traffic shifting
-ID=$(aws deploy list-deployments --application-name sentinel-demo --deployment-group-name sentinel-demo \
-  --query 'deployments[0]' --output text)
-aws deploy get-deployment --deployment-id $ID --query 'deploymentInfo.[status,deploymentConfigName]'
+ls infra/*.tf
+terraform -chdir=infra state list | wc -l
 ```
 
-Say: 10% goes to the new version for 5 minutes, then 100%. Both target groups exist so rollback is just moving traffic back, with no rebuild.
+Explain: nothing was created by hand. These files create the whole stack, `terraform destroy` removes it, and the `env` variable lets us run another copy side by side.
 
-### 4. Show monitoring (7)
+## Part 3. Architecture and high availability
 
 ```sh
-aws cloudwatch describe-alarms --alarm-name-prefix sentinel-demo \
-  --query 'MetricAlarms[].[AlarmName,StateValue,Threshold]' --output table
+aws ecs describe-tasks --cluster sentinel-simple \
+  --tasks $(aws ecs list-tasks --cluster sentinel-simple --query taskArns --output text) \
+  --query 'tasks[].[availabilityZone,lastStatus]' --output text
 ```
 
-Open the CloudWatch dashboard `sentinel-demo` in the console.
+Output shows two tasks in two different AZs (`ap-south-1a` and `ap-south-1b`). Explain: if one data center fails, the other keeps serving, and the ALB's health check (`/health`) replaces dead tasks.
 
-### 5. Start load
+## Part 4. Security
 
-The alarm needs traffic to measure. Keep this running in its own terminal.
+```sh
+git grep -iE 'AKIA|aws_secret|secret_access' || echo "no hard-coded keys"
+
+aws ssm get-parameter --name /sentinel-simple/greeting --query 'Parameter.[Name,Type]' --output text
+
+aws ec2 describe-security-groups --filters Name=group-name,Values=sentinel-simple-task \
+  --query 'SecurityGroups[0].IpPermissions[0].[FromPort,UserIdGroupPairs[0].GroupId]' --output text
+aws ec2 describe-security-groups --filters Name=group-name,Values=sentinel-simple-alb \
+  --query 'SecurityGroups[0].GroupId' --output text
+
+aws ecr describe-repositories --repository-names sentinel-simple \
+  --query 'repositories[0].imageScanningConfiguration.scanOnPush' --output text
+
+aws iam list-roles --query "Roles[?starts_with(RoleName,'sentinel-simple')].RoleName" --output text
+```
+
+Explain each line:
+1. No access keys in the repo. Pipeline, build and deploy each use their own IAM role.
+2. The greeting is an encrypted SecureString in Parameter Store, injected into the container.
+3. The task security group allows port 8080 only from the load balancer's security group (the two IDs match).
+4. Images are scanned on every push.
+5. One IAM role per service, each with only what it needs.
+
+## Part 5. Deploy a deliberately broken version
+
+First make sure no old alarm is still active (a stopped canary leaves the alarm in ALARM for up to 10 minutes, and CodeDeploy refuses to start while an alarm is active):
+
+```sh
+scripts/status.sh                      # both alarms must say OK
+# if one still says ALARM from an earlier run, reset it:
+aws cloudwatch set-alarm-state --alarm-name sentinel-simple-green-5xx --state-value OK --state-reason "demo reset"
+```
+
+Start traffic, so the alarm has requests to count (keep this terminal open):
 
 ```sh
 scripts/load.sh $URL
 ```
 
-### 6. Deploy the deliberately broken version
+Turn on the fault, commit and push:
 
 ```sh
-# Turn on the fault in the task definition and commit it
 sed -i '' 's/\("FAULT", "value": \)"false"/\1"true"/' deploy/taskdef.json
-git diff --stat
-git commit -am "release: broken version (FAULT=true) for rollback demo"
+git diff
+git commit -am "release: broken version (FAULT=true)"
 git push
 ```
 
-Say: this release passes its health check, so ECS thinks it is fine, but real requests return 500. Only a metric-based check can catch that, and that is why we use the alarm.
+Explain: the new version still passes its `/health` check, so ECS thinks it is fine, but real requests return 500. Only a metric on real traffic catches that, which is why the alarm exists.
 
-### 7. Show the automatic rollback (the main evidence)
-
-After about 5 to 8 minutes (canary plus metric delay):
+Watch (repeat every minute or so):
 
 ```sh
-# The alarm
-aws cloudwatch describe-alarm-history --alarm-name-prefix sentinel-demo --history-item-type StateUpdate \
-  --max-items 4 --query 'AlarmHistoryItems[].[Timestamp,AlarmName,HistorySummary]' --output table
+scripts/status.sh
+```
 
-# The deployment was stopped by the alarm and rolled back
-aws deploy get-deployment --deployment-id $(aws deploy list-deployments --application-name sentinel-demo \
-  --deployment-group-name sentinel-demo --query 'deployments[1]' --output text) \
-  --query 'deploymentInfo.[status,rollbackInfo.rollbackMessage]'
+After about 4 minutes the load terminal starts printing some `500`s (the 10% canary). After about 7 minutes the alarm line changes to `ALARM` and the deployment is stopped and rolled back. The website goes back to the good version.
 
-# Users are back on the good version
+## Part 6. Proof of the rollback (take screenshots here)
+
+```sh
+aws deploy list-deployments --application-name sentinel-simple --deployment-group-name sentinel-simple --max-items 3
+```
+
+Newest first: the rollback deployment, then the broken one, then the good one. Use the broken one's ID:
+
+```sh
+aws deploy get-deployment --deployment-id <broken-id> \
+  --query 'deploymentInfo.[status,errorInformation.message,rollbackInfo.rollbackMessage]' --output text
+
+aws cloudwatch describe-alarm-history --alarm-name sentinel-simple-green-5xx \
+  --history-item-type StateUpdate --max-items 3 --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output text
+
 curl $URL
 ```
 
-Show the emails (alarm, rollback, pipeline) and take screenshots of the CodeDeploy page, the alarm history and the email. Save them in `evidence/`.
+Expected: the broken deployment is `Stopped` with `ALARM_ACTIVE ... sentinel-simple-green-5xx`, with an automatic rollback ID; the alarm history shows `OK to ALARM`; and `curl` shows the healthy version.
 
-Recover:
+Also show in the AWS console: CodeDeploy (the stopped deployment), CloudWatch (alarm and the `sentinel-simple` dashboard), CodePipeline (Deploy stage failed, as expected) and the notification emails. Stop the load script with Ctrl+C.
+
+Put these screenshots in `evidence/`.
+
+Restore the healthy version:
 
 ```sh
-git revert HEAD --no-edit && git push
+git revert HEAD --no-edit
+git push
 ```
 
-### 8. Documentation and Git (5)
+## Part 7. Git history
 
 ```sh
-git log --oneline --graph | head -15      # meaningful commits, branches
-git shortlog -sn                          # every member contributed
+git log --oneline | head -10
+git shortlog -sn
 ```
 
-### 9. Cleanup (cost and hygiene, 3)
-
-Show tags first:
+## Part 8. Clean up after the demo (required)
 
 ```sh
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=sentinel-uc13 \
-  --query 'length(ResourceTagMappingList)'
+export TF_VAR_env=simple TF_VAR_alert_email=<your email> TF_VAR_github_branch=simple
+export TF_VAR_connection_arn=<arn of the GitHub connection>
+cd infra && terraform destroy
 ```
 
-Stop the load script, then:
+Proof that nothing is left (screenshot it):
 
 ```sh
-cd infra && terraform destroy -var alert_email=x -var github_branch=simple
-```
-
-Proof that everything is gone (screenshot this):
-
-```sh
-aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=sentinel-uc13 \
-  --query 'length(ResourceTagMappingList)'          # expect 0
 aws elbv2 describe-load-balancers --query 'LoadBalancers[].LoadBalancerName'
-aws ecs list-clusters
+aws ecs list-clusters --query clusterArns
 aws ecr describe-repositories --query 'repositories[].repositoryName'
+aws codepipeline list-pipelines --query 'pipelines[].name'
 ```
 
-The CodeStar connection and SNS subscription can show as leftovers for a short while. Delete them in the console if they stay.
+The GitHub connection is not created by our Terraform when `connection_arn` is set, so remove it in the console (CodePipeline, Settings, Connections) if it should go too.
 
-## Viva Q&A (likely questions)
+## Viva answers
 
-- **Why blue/green and not rolling?** Two full environments exist, so rollback is a traffic switch (seconds) with no rebuild, and the old version keeps running until the new one is proven.
+- **Why blue/green, not rolling?** Two full environments exist, so rollback is a traffic switch, with no rebuild, and the old version keeps running until the new one is proven.
 - **Why a canary?** Only 10% of users see a bad release before the alarm acts.
-- **Why can the health check pass while the release is broken?** `/health` only proves the process is up. The 5xx alarm measures real requests, so it catches logic faults.
-- **Why do you need load for the demo?** CloudWatch needs requests to count errors. With no traffic there is no data, so the alarm stays OK (`treat_missing_data = notBreaching`).
-- **How does CodeDeploy know to roll back?** The alarms are attached to the deployment group. When one goes to ALARM during the deployment, CodeDeploy stops it and sends traffic back.
-- **Why two target groups?** CodeDeploy needs one for the live version and one for the new version, and swaps their roles each release.
-- **Why Fargate?** No servers to patch or size, and we pay per second.
-- **Why are tasks in public subnets?** A NAT gateway costs about $35 a month. The task security group only allows the ALB, so they are still not reachable from the internet directly.
-- **How is it highly available?** 2 tasks in different AZs behind a multi-AZ ALB. ECS replaces failed tasks.
-- **Where is the secret kept?** SSM Parameter Store as a SecureString (KMS). The task execution role can read only that one parameter.
-- **What would you add for production?** HTTPS with ACM and Route 53, an S3 remote state with locking, private subnets with VPC endpoints, autoscaling, a latency alarm and blocking image-scan results.
-- **What does each person own?** Decide this now (for example: app and tests, Terraform, pipeline, monitoring and docs) and make sure each person's commits match it.
+- **Health check passed but the release is broken. Why?** `/health` only shows the process is up. The 5xx alarm measures real requests.
+- **Why do you need load for the demo?** No requests means no metric data, so the alarm stays OK.
+- **How does CodeDeploy know to roll back?** The two alarms are attached to the deployment group. If one goes to ALARM during a deployment, it stops and routes traffic back.
+- **Why did the pipeline show "Failed" after a rollback?** The release did not complete, which is the correct result. The site stayed healthy.
+- **Why public IPs on tasks?** A NAT gateway costs about $35 a month. The security group still only admits the load balancer.
+- **Why HTTP only?** HTTPS needs a domain and certificate. We would add an ACM certificate and an HTTPS listener for production.
+- **What would you add?** HTTPS, remote Terraform state in S3, private subnets, autoscaling, a latency alarm, scan results that block a release.
