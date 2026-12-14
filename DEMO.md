@@ -22,12 +22,15 @@ Evidence IDs from that run: good release `d-2BAQMGA7M`, broken release `d-M7CPJW
 ## Setup (once per terminal)
 
 ```sh
-export AWS_PROFILE=<your profile>
+export AWS_PROFILE=ayushi          # the profile for the account that holds the stack
 export AWS_REGION=ap-south-1
+aws sts get-caller-identity --query Account --output text   # must print 596294129701
 cd ~/work-sentinel/repo
 URL=http://$(aws elbv2 describe-load-balancers --names sentinel-simple --query 'LoadBalancers[0].DNSName' --output text)
 curl $URL
 ```
+
+Repeat the setup in every new terminal window (the `export` lines only last for that window).
 
 `scripts/status.sh` prints the pipeline stages, the latest deployment, the alarms and the website's answer on one screen. Run it whenever you want to show progress.
 
